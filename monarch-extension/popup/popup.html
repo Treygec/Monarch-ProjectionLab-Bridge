@@ -78,6 +78,12 @@
      SETUP TAB
 ══════════════════════════════════════════════════════════ -->
 <div class="tab-panel active" id="panel-setup">
+  <div class="section" id="plVersionBanner" style="display:none;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--txt2)">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="plVersionText" style="flex:1"></span>
+      <button class="btn btn-sm btn-ghost" id="dismissPlVersionBtn" title="Dismiss">✕</button>
+    </div>
+  </div>
   <div class="section">
     <h2 class="section-title">ProjectionLab Plugin API Key</h2>
     <p class="section-hint">Find this in ProjectionLab → Account Settings → Plugins.</p>
@@ -89,7 +95,8 @@
     <div class="btn-row" style="align-items:center;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" id="fetchPlAccounts">Fetch from PL</button>
       <span id="plFetchStatus" class="status-line" style="margin:0"></span>
-      <button class="btn btn-sm btn-ghost" id="debugExportBtn" style="margin-left:auto">Debug: inspect raw export</button>
+      <button class="btn btn-sm btn-ghost" id="probePlVersionBtn" style="margin-left:auto" title="Read-only: detects ProjectionLab version + data shape and downloads a fixture">Probe PL version</button>
+      <button class="btn btn-sm btn-ghost" id="debugExportBtn">Debug: inspect raw export</button>
     </div>
     <div id="staleWarningRow" class="stale-warning-row hidden">
       <span id="staleWarningText" class="stale-warning-text"></span>
@@ -484,6 +491,21 @@
           <span class="toggle-thumb"></span>
         </span>
       </label>
+    </div>
+  </div>
+
+  <div class="section" style="border-top:1px solid var(--border)">
+    <h2 class="section-title">ProjectionLab Backups (v5 safety)</h2>
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-label">Pre-sync snapshots</div>
+        <div class="setting-desc">
+          Every sync that writes to ProjectionLab first stores a rolling snapshot of your data
+          (3 kept, in this browser). Download them before/after upgrading ProjectionLab versions
+          so you always have a recovery point in the app's own Export format.
+        </div>
+      </div>
+      <button class="btn btn-sm" id="downloadPreSyncBackupsBtn" style="white-space:nowrap">Download</button>
     </div>
   </div>
 

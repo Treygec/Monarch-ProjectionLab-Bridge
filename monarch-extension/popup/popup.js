@@ -18,6 +18,7 @@ const S = {
   budgetMergeGroups:          [], // [{id, name, categoryIds, mappings:[{planId,expenseId,createIfMissing}], sourceOverride}]
   budgetSourceOverrides:      {}, // categoryId → {mode, lookback, aggregation}
   budgetGroupSourceOverrides: {}, // groupName  → {mode, lookback, aggregation}
+  plVersionInfo:    null,   // last PL probe result {version, isV5, hasV5Methods, probedAt}
   plApiKey:         '',
   monarchEmail:        '',
   monarchPassword:     '',
@@ -251,6 +252,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupSettings();
   renderAll();
   checkPLStatus();
+  checkPLVersionCompat();
 });
 
 // ── Storage ──────────────────────────────────────────────────
@@ -258,7 +260,7 @@ async function loadFromStorage() {
   const d = await msg('STORAGE_GET', {
     keys: ['plApiKey','monarchEmail','monarchPassword','monarchSessionToken','monarchApiUrl',
            'connectionMode','firebaseEmail','firebaseIdToken','firebaseRefreshToken','firebaseTokenExpiry',
-           'monarchAccounts','plAccounts',
+           'monarchAccounts','plAccounts','plVersionInfo',
            'mappings','pendingCreations','mergeGroups','settings',
            'monarchBudgets','plExpenses','budgetMappings','budgetMergeGroups',
            'budgetSourceOverrides','budgetGroupSourceOverrides'],
@@ -275,6 +277,7 @@ async function loadFromStorage() {
   if (d.firebaseTokenExpiry)    S.firebaseTokenExpiry    = d.firebaseTokenExpiry;
   if (d.monarchAccounts)   S.monarchAccounts   = d.monarchAccounts;
   if (d.plAccounts)        S.plAccounts        = d.plAccounts;
+  if (d.plVersionInfo)     S.plVersionInfo     = d.plVersionInfo;
   if (d.mappings)          S.mappings          = d.mappings;
   if (d.pendingCreations)  S.pendingCreations  = d.pendingCreations;
   if (d.mergeGroups)       S.mergeGroups       = d.mergeGroups;
@@ -299,7 +302,7 @@ async function save() {
   await msg('STORAGE_SET', { data: {
     plApiKey: S.plApiKey, monarchEmail: S.monarchEmail, monarchPassword: S.monarchPassword, monarchSessionToken: S.monarchSessionToken, monarchApiUrl: S.monarchApiUrl,
     connectionMode: S.connectionMode,
-    monarchAccounts: S.monarchAccounts, plAccounts: S.plAccounts,
+    monarchAccounts: S.monarchAccounts, plAccounts: S.plAccounts, plVersionInfo: S.plVersionInfo,
     mappings: S.mappings, pendingCreations: S.pendingCreations,
     mergeGroups: S.mergeGroups, settings: S.settings,
     monarchBudgets: S.monarchBudgets, plExpenses: S.plExpenses,
@@ -460,6 +463,7 @@ function setupSetup() {
       byId('plStatus').className = 'status-dot ready';
       detectStaleMappings();
       renderMapping();
+      checkPLVersionCompat();
     } catch (e) {
       if (isCspError(e.message)) {
         byId('plStatus').className = 'status-dot error';
@@ -718,6 +722,63 @@ function setupSetup() {
     } catch (e) { toast(e.message, 'err'); }
     finally { setLoading('debugExportBtn', false); }
   });
+
+  // ── PL v5 compat: one-click probe (read-only) ────────────────
+  byId('probePlVersionBtn').addEventListener('click', async () => {
+    const key = byId('plApiKey').value.trim();
+    if (!key) { toast('Enter your PL API key first', 'err'); return; }
+    setLoading('probePlVersionBtn', true);
+    try {
+      const probe = await msg('PL_PROBE_VERSION', { key });
+      if (probe?.error) throw new Error(probe.error);
+      const version = probe.meta?.version || probe.seenVersion || 'unknown';
+      const a = probe.accountArrays || {};
+      const legacyTotal = (a.savingsAccounts || 0) + (a.investmentAccounts || 0) + (a.debts || 0) + (a.assets || 0);
+      S.plVersionInfo = {
+        version, isV5: !!probe.hasV5Methods || String(version).startsWith('5'),
+        hasV5Methods: !!probe.hasV5Methods,
+        todayKeys: probe.todayKeys || null, apiMethods: probe.apiMethods || null,
+        todaySchema: probe.todaySchema ?? null, legacyAccountCount: legacyTotal,
+        probedAt: Date.now(),
+      };
+      await save();
+      // Full structural dump as a downloadable fixture (NOT persisted to storage)
+      const blob = new Blob([JSON.stringify(probe, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'pl-probe-fixture.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      status('plFetchStatus', `✓ Probed: PL ${version} — v5 methods ${probe.hasV5Methods ? 'present' : 'absent'} — fixture downloaded`, 'ok');
+      checkPLVersionCompat();
+    } catch (e) {
+      status('plFetchStatus', `✗ Probe: ${e.message}`, 'err');
+      toast('Probe failed: ' + e.message, 'err');
+    } finally { setLoading('probePlVersionBtn', false); }
+  });
+
+  // ── PL v5 compat: download rolling pre-restore snapshots ─────
+  byId('downloadPreSyncBackupsBtn').addEventListener('click', async () => {
+    setLoading('downloadPreSyncBackupsBtn', true);
+    try {
+      const res = await msg('PL_LIST_PRE_BACKUPS', {});
+      if (res?.error) throw new Error(res.error);
+      const items = res.items || [];
+      if (!items.length) { toast('No pre-sync backups stored yet', 'err'); return; }
+      const full = await msg('STORAGE_GET', { keys: items.map(i => i.storageKey) });
+      const payload = { exportedAt: Date.now(), count: items.length, backups: items.map(i => full[i.storageKey]) };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'pl-presync-backups.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast(`Downloaded ${items.length} pre-sync backup${items.length !== 1 ? 's' : ''}`, 'ok');
+    } catch (e) { toast(e.message, 'err'); }
+    finally { setLoading('downloadPreSyncBackupsBtn', false); }
+  });
+
+  byId('dismissPlVersionBtn').addEventListener('click', () => {
+    byId('plVersionBanner').style.display = 'none';
+  });
 }
 
 // ── PL Account Extractor ─────────────────────────────────────
@@ -826,6 +887,31 @@ function extractPLAccounts(exportData) {
     const co = (o[a.category]??9) - (o[b.category]??9);
     return co !== 0 ? co : a.name.localeCompare(b.name);
   });
+}
+
+// ── PL Version Compatibility (v5) banner ─────────────────────
+const PL_PROBE_MAX_AGE = 24 * 60 * 60 * 1000; // treat probe results as current for 24h
+
+function checkPLVersionCompat() {
+  const el  = byId('plVersionBanner');
+  const txt = byId('plVersionText');
+  if (!el || !txt) return;
+  const info = S.plVersionInfo;
+  if (!info || (Date.now() - (info.probedAt || 0)) > PL_PROBE_MAX_AGE) {
+    el.style.display = 'none';
+    return;
+  }
+  const parts = [
+    `PL ${info.version || 'version unknown'}`,
+    `Plugin API ${info.hasV5Methods ? 'v5 methods present' : 'v4-style only'}`,
+  ];
+  // v5 detected → amber accent (inline style beats any class)
+  el.style.border = info.isV5 ? '1px solid #F59E0B' : '1px solid var(--border)';
+  if (info.isV5) {
+    parts.push('v5 detected: Net Worth is now the source of truth — verify account mappings after migration');
+  }
+  txt.textContent = parts.join(' — ');
+  el.style.display = 'block';
 }
 
 // ── PL Plan Expense Extractor ────────────────────────────────

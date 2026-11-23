@@ -139,6 +139,41 @@ async function monarchErrorMessage(res) {
   return `Monarch API returned ${res.status}`;
 }
 
+// ---------------------------------------------------------------------------
+// PL v5 compat: pre-restore rolling backups
+// PL v5 (Nov 2026) kept the Plugin API methods but reworked the data model
+// (accounts unified into Net Worth, per-account history). This extension is
+// shape-aware: legacy v4 (savingsAccounts/investmentAccounts/debts/assets)
+// and v5-unified are both handled; every destructive restore is backed up.
+// ---------------------------------------------------------------------------
+const PL_V5_METHODS = ['getAccounts', 'updateAccountValues', 'validateApiKey'];
+const PRE_BACKUP_PREFIX = 'plPreRestore_';
+const PRE_BACKUP_KEEP = 3;
+
+async function storePreRestoreBackup(exported, label) {
+  try {
+    const ts = Date.now();
+    await chrome.storage.local.set({
+      [PRE_BACKUP_PREFIX + ts]: { ts, label, exported: exported ?? null },
+    });
+    const all = await chrome.storage.local.get(null);
+    const keys = Object.keys(all).filter(k => k.startsWith(PRE_BACKUP_PREFIX)).sort().reverse();
+    for (const k of keys.slice(PRE_BACKUP_KEEP)) await chrome.storage.local.remove(k);
+    console.log('[PL bridge] pre-restore backup stored: ' + label + ' (' + keys.length + ' kept)');
+  } catch (e) {
+    console.warn('[PL bridge] Pre-restore backup failed (sync continues):', e);
+  }
+}
+
+// Export -> store a rolling pre-restore snapshot -> return the export.
+async function exportAndBackup(key, label) {
+  const exported = await execInPL(key, async (k) => {
+    return await window.projectionlabPluginAPI.exportData({ key: k });
+  });
+  await storePreRestoreBackup(exported, label);
+  return exported;
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   handle(msg).then(sendResponse).catch(e => sendResponse({ error: e.message || String(e) }));
   return true;
@@ -349,6 +384,7 @@ async function handle(msg) {
 
     // Create new PL accounts by exporting, appending, then restoring current finances
     case 'PL_CREATE_ACCOUNTS': {
+      await exportAndBackup(msg.key, 'PL_CREATE_ACCOUNTS');
       return execInPL(msg.key, async (key, newAccounts) => {
         function uuid() { return crypto.randomUUID(); }
 
@@ -489,6 +525,13 @@ async function handle(msg) {
 
         const exported = await window.projectionlabPluginAPI.exportData({ key });
         const today = exported.today;
+        if (![(today || {}).savingsAccounts, (today || {}).investmentAccounts,
+              (today || {}).debts, (today || {}).assets].some(Array.isArray) &&
+            Object.values(today || {}).some(v => Array.isArray(v) && v.length &&
+              v[0] && typeof v[0].kind === 'string')) {
+          throw new Error('ProjectionLab v5-unified shape detected: this write path is blocked until account mapping is verified against the new schema. Use Setup → "Probe PL version" to capture the new layout. No data was changed.');
+        }
+
 
         const createdIds = [];
         for (const a of newAccounts) {
@@ -506,6 +549,77 @@ async function handle(msg) {
       }, [msg.accounts]);
     }
 
+    // ── PL v5 compat: live one-click probe (read-only) ──────────
+    case 'PL_PROBE_VERSION': {
+      return execInPL(msg.key, async (k) => {
+        const api = window.projectionlabPluginAPI;
+        const data = await api.exportData({ key: k });
+        const today = data?.today ?? {};
+        return {
+          meta: data?.meta ?? null,
+          seenVersion: data?.settings?.seenVersion ?? null,
+          todaySchema: today.schema ?? null,
+          settingsSchema: data?.settings?.schema ?? null,
+          todayKeys: Object.keys(today),
+          planKeys: (data?.plans?.[0]) ? Object.keys(data.plans[0]) : null,
+          apiMethods: Object.keys(api).sort(),
+          hasV5Methods: ['getAccounts', 'updateAccountValues', 'validateApiKey'].every(m => typeof api[m] === 'function'),
+          accountArrays: {
+            savingsAccounts: (today.savingsAccounts || []).length,
+            investmentAccounts: (today.investmentAccounts || []).length,
+            debts: (today.debts || []).length,
+            assets: (today.assets || []).length,
+          },
+          export: data,
+        };
+      });
+    }
+
+    // ── PL v5 compat: native account discovery ─────────────────
+    case 'PL_GET_ACCOUNTS': {
+      return execInPL(msg.key, async (k) => {
+        const api = window.projectionlabPluginAPI;
+        if (typeof api.getAccounts === 'function') {
+          return { source: 'getAccounts', accounts: (await api.getAccounts({ key: k })) || [] };
+        }
+        const data = await api.exportData({ key: k });
+        const t = data?.today ?? {};
+        const legacy = [
+          ...(t.savingsAccounts    || []).map(a => ({ ...a, kind: 'financial-account' })),
+          ...(t.investmentAccounts || []).map(a => ({ ...a, kind: 'financial-account' })),
+          ...(t.debts              || []).map(a => ({ ...a, kind: 'debt' })),
+          ...(t.assets             || []).map(a => ({ ...a, kind: 'real-asset' })),
+        ].filter(a => a && a.id && a.name).map(a => ({
+          id: String(a.id), name: a.name, kind: a.kind,
+          type: a.type ?? null, subtype: a.subtype ?? null,
+          balance: a.kind === 'real-asset' ? (a.amount ?? a.balance ?? 0) : (a.balance ?? a.amount ?? 0),
+        }));
+        return { source: 'exportData', accounts: legacy };
+      });
+    }
+
+    // ── PL v5 compat: native balance write (records balance history) ──
+    case 'PL_UPDATE_BALANCE': {
+      return execInPL(msg.key, async (k, accountId, values) => {
+        const api = window.projectionlabPluginAPI;
+        if (typeof api.updateAccountValues !== 'function') {
+          throw new Error('updateAccountValues is not available on this ProjectionLab version');
+        }
+        await api.updateAccountValues({ key: k, accountId, values });
+        return { ok: true, source: 'updateAccountValues' };
+      }, [msg.plAccountId, msg.values]);
+    }
+
+    // ── List stored pre-restore snapshots (rolling, newest first) ──
+    case 'PL_LIST_PRE_BACKUPS': {
+      const all = await chrome.storage.local.get(null);
+      const items = Object.keys(all)
+        .filter(k => k.startsWith(PRE_BACKUP_PREFIX))
+        .sort().reverse()
+        .map(k => ({ storageKey: k, ts: all[k].ts, label: all[k].label, bytes: JSON.stringify(all[k]).length }));
+      return { ok: true, items };
+    }
+
     // Write notes to existing PL accounts via export→inject→restoreCurrentFinances.
     // This is the only way to add notes/hasNotes to accounts that don't already have those fields.
     // PL_SYNC_ALL: one export → apply all account updates + notes + plan expenses → two restores max.
@@ -513,9 +627,17 @@ async function handle(msg) {
     // notesMap: { [plRealId]: 'Name1 + Name2' }
     // expenseUpdates: same as PL_WRITE_PLAN_EXPENSES
     case 'PL_SYNC_ALL': {
+      await exportAndBackup(msg.key, 'PL_SYNC_ALL');
       return execInPL(msg.key, async (key, accountUpdates, notesMap, expenseUpdates) => {
         const exported = await window.projectionlabPluginAPI.exportData({ key });
         const today    = exported.today;
+        if (![(today || {}).savingsAccounts, (today || {}).investmentAccounts,
+              (today || {}).debts, (today || {}).assets].some(Array.isArray) &&
+            Object.values(today || {}).some(v => Array.isArray(v) && v.length &&
+              v[0] && typeof v[0].kind === 'string')) {
+          throw new Error('ProjectionLab v5-unified shape detected: this write path is blocked until account mapping is verified against the new schema. Use Setup → "Probe PL version" to capture the new layout. No data was changed.');
+        }
+
 
         // ── Account field updates ────────────────────────────────
         const acctArrays = [
@@ -645,6 +767,7 @@ async function handle(msg) {
     }
 
     case 'PL_WRITE_NOTES': {
+      await exportAndBackup(msg.key, 'PL_WRITE_NOTES');
       return execInPL(msg.key, async (key, notesMap) => {
         // notesMap: { [plRealId]: 'Name1 + Name2' }  (just the account names, no prefix)
         const MONARCH_START = '--- Monarch ---';
@@ -652,6 +775,13 @@ async function handle(msg) {
 
         const exported = await window.projectionlabPluginAPI.exportData({ key });
         const today    = exported.today;
+        if (![(today || {}).savingsAccounts, (today || {}).investmentAccounts,
+              (today || {}).debts, (today || {}).assets].some(Array.isArray) &&
+            Object.values(today || {}).some(v => Array.isArray(v) && v.length &&
+              v[0] && typeof v[0].kind === 'string')) {
+          throw new Error('ProjectionLab v5-unified shape detected: this write path is blocked until account mapping is verified against the new schema. Use Setup → "Probe PL version" to capture the new layout. No data was changed.');
+        }
+
 
         const arrays = [
           today.savingsAccounts    || [],
@@ -707,6 +837,7 @@ async function handle(msg) {
     // Update expense amounts in PL plans.
     // expenseUpdates: [{ planId, expenseId, amount }]
     case 'PL_WRITE_PLAN_EXPENSES': {
+      await exportAndBackup(msg.key, 'PL_WRITE_PLAN_EXPENSES');
       return execInPL(msg.key, async (key, expenseUpdates) => {
         const exported = await window.projectionlabPluginAPI.exportData({ key });
 

@@ -46,6 +46,22 @@ Before anything is written, review every value that will be pushed. Account item
 
 ---
 
+## ProjectionLab Compatibility
+
+Works with both ProjectionLab **v4** and **v5** (Nov 2026 release). The extension
+detects your PL version at sync time:
+
+- On **v5**, accounts live in **Net Worth** and balance updates go through the
+  native `updateAccountValues` Plugin API (recorded in per-account balance history).
+  Make sure you complete PL's [v5 migration checklist](https://cdn.projectionlab.com/help/projectionlab-v5-early-access-guide)
+  first — in particular, confirm a Main Plan and move plan-only accounts into Net Worth.
+- On **v4**, the legacy export/restore flow is used, unchanged.
+- Before **any** write to ProjectionLab, the extension stores a rolling snapshot
+  of your data (3 kept) — Settings → **ProjectionLab Backups (v5 safety)** to download.
+  Keep an app-level Export Data backup during upgrade windows too.
+- Not sure which version you're on? Setup tab → **Probe PL version** (read-only)
+  shows the detected version and downloads a structural fixture.
+
 ## Two Ways to Run
 
 ### Option 1 — Self-Hosted (free, runs locally)
