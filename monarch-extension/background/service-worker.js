@@ -375,9 +375,40 @@ async function handle(msg) {
       });
     }
 
+    // Update account fields. Monetary fields (balance/costBasis/value/purchasePrice)
+    // route through the v5-native updateAccountValues (records balance history);
+    // everything else uses updateAccount with force. On pre-v5 PL (no
+    // updateAccountValues) monetary keys are simply absent from callers, so this
+    // degrades to the v4 updateAccount path unchanged.
     case 'PL_UPDATE_ACCOUNT': {
       return execInPL(msg.key, async (key, plAccountId, data) => {
-        await window.projectionlabPluginAPI.updateAccount(plAccountId, data, { key });
+        const api = window.projectionlabPluginAPI;
+        let d = { ...(data || {}) };
+        // v5 hardening: 'amount'/'initialValue' are v4 field names. If the v5 API
+        // is present, resolve the native field from the account kind via
+        // getAccounts so a stale caller can never write a bogus v4 field.
+        if (('amount' in d || 'initialValue' in d) && typeof api.updateAccountValues === 'function') {
+          try {
+            const all = (await api.getAccounts({ key })) || [];
+            const target = all.find(a => String(a.id) === String(plAccountId));
+            const kind = target?.kind;
+            if ('amount' in d) d[kind === 'real-asset' ? 'value' : 'balance'] = d.amount;
+            if ('initialValue' in d && (!kind || kind === 'real-asset')) d.purchasePrice = d.initialValue;
+            delete d.amount; delete d.initialValue;
+          } catch (_e) { /* pass through; updateAccount(force) applies them as-is */ }
+        }
+        const MONETARY = ['balance', 'costBasis', 'value', 'purchasePrice'];
+        const monetary = {};
+        const other = {};
+        for (const [k, v] of Object.entries(d)) {
+          (MONETARY.includes(k) ? monetary : other)[k] = v;
+        }
+        if (Object.keys(monetary).length && typeof api.updateAccountValues === 'function') {
+          await api.updateAccountValues({ key, accountId: plAccountId, values: monetary });
+        }
+        if (Object.keys(other).length) {
+          await api.updateAccount(plAccountId, other, { key, force: true });
+        }
         return { ok: true };
       }, [msg.plAccountId, msg.data]);
     }
@@ -524,12 +555,83 @@ async function handle(msg) {
         }
 
         const exported = await window.projectionlabPluginAPI.exportData({ key });
+
+        // ── v5 path (Nov 2026): currentFinances.accounts is a kind-keyed dict ──
+        // Constructors mirror the fields real PL v5 schema-5 documents emit
+        // (fixtures/pl-probe-fixture-v5.json).
+        const v5Cf = (exported?.documents?.currentFinances) || null;
+        if (v5Cf && v5Cf.accounts) {
+          const v5Accounts = v5Cf.accounts;
+          let maxOrder = 0;
+          for (const acc of Object.values(v5Accounts)) {
+            const o = Number(acc.order);
+            if (Number.isFinite(o) && o > maxOrder) maxOrder = o;
+          }
+          let nextOrder = maxOrder + 1;
+
+          const V5_INV_ICON = {
+            'taxable': 'mdi-finance', '401k': 'mdi-finance', 'roth-401k': 'mdi-finance',
+            'roth-ira': 'mdi-finance', 'ira': 'mdi-finance', '403b': 'mdi-finance',
+            'hsa': 'mdi-medical-bag', 'crypto': 'mdi-currency-btc', '529': 'mdi-school',
+          };
+          const V5_DEBT_TYPE = { 'credit-card-debt': 'credit-card', 'auto-loan': 'auto-loan', 'mortgage': 'mortgage' };
+          const V5_DEBT_ICON = { 'credit-card': 'mdi-credit-card', 'auto-loan': 'mdi-car', 'mortgage': 'mdi-home' };
+          const V5_ASSET_ICON = { 'real-estate': 'mdi-home', 'car': 'mdi-car', 'rental-property': 'mdi-home-city', 'custom': 'mdi-shape' };
+
+          const createdIds = [];
+          for (const a of newAccounts) {
+            const note = (a.monarchNames && a.monarchNames.length)
+              ? { notes: 'Monarch: ' + a.monarchNames.join(' + ') } : {};
+            const cat = a.plCategory;
+            if (cat === 'savings') {
+              const obj = { id: crypto.randomUUID(), name: a.name, kind: 'account', type: 'savings', balance: a.balance ?? 0, owner: 'me', icon: 'mdi-piggy-bank', order: nextOrder++, ...note };
+              v5Accounts[obj.id] = obj;
+              createdIds.push({ monarchId: a.monarchId, plId: obj.id, plCategory: cat, writeField: 'balance' });
+            } else if (cat === 'investment') {
+              const obj = { id: crypto.randomUUID(), name: a.name, kind: 'account', type: a.plType || 'taxable', balance: a.balance ?? 0, costBasis: 0, owner: 'me', icon: V5_INV_ICON[a.plType] || 'mdi-finance', order: nextOrder++, ...note };
+              v5Accounts[obj.id] = obj;
+              createdIds.push({ monarchId: a.monarchId, plId: obj.id, plCategory: cat, writeField: 'balance' });
+            } else if (cat === 'debt') {
+              const type5 = V5_DEBT_TYPE[a.plType] || a.plType || 'credit-card';
+              const obj = { id: crypto.randomUUID(), name: a.name, kind: 'debt', type: type5, balance: a.balance ?? 0, compounding: 'daily', interestRate: 0, interestType: 'compound', monthlyPayment: 0, owner: 'me', icon: V5_DEBT_ICON[type5] || 'mdi-credit-card', order: nextOrder++, ...note };
+              v5Accounts[obj.id] = obj;
+              createdIds.push({ monarchId: a.monarchId, plId: obj.id, plCategory: cat, writeField: 'balance' });
+            } else if (cat === 'asset') {
+              // v5 real assets carry value/purchasePrice. The v4 asset-native loan
+              // balance field is gone — loans are separate secured debts, so a
+              // writeField 'balance' creation yields the asset plus a secured
+              // debt and maps the Monarch account to that debt.
+              const wf  = a.writeField || 'value';
+              const val = a.balance ?? 0;
+              const mv  = a.manualValues || {};
+              const assetObj = { id: crypto.randomUUID(), name: a.name, kind: 'real-asset', type: a.plType || 'real-estate',
+                value:         (wf === 'amount' || wf === 'value')                 ? val : (mv.amount        || 0),
+                purchasePrice: (wf === 'initialValue' || wf === 'purchasePrice') ? val : (mv.initialValue || 0),
+                owner: 'me', icon: V5_ASSET_ICON[a.plType] || 'mdi-home', order: nextOrder++, ...note };
+              v5Accounts[assetObj.id] = assetObj;
+              if (wf === 'balance') {
+                const loanType = a.plType === 'car' ? 'auto-loan' : 'mortgage';
+                const loanObj = { id: crypto.randomUUID(), name: (a.name + ' Loan').trim(), kind: 'debt', type: loanType,
+                  balance: val, compounding: 'monthly', interestRate: 0, interestType: 'compound', monthlyPayment: 0,
+                  owner: 'me', icon: loanType === 'auto-loan' ? 'mdi-car' : 'mdi-home', order: nextOrder++, securedByAssetId: assetObj.id };
+                v5Accounts[loanObj.id] = loanObj;
+                createdIds.push({ monarchId: a.monarchId, plId: loanObj.id, plCategory: 'debt', writeField: 'balance' });
+              } else {
+                createdIds.push({ monarchId: a.monarchId, plId: assetObj.id, plCategory: cat, writeField: 'value' });
+              }
+            }
+          }
+
+          await window.projectionlabPluginAPI.restoreCurrentFinances(v5Cf, { key });
+          return { ok: true, created: createdIds };
+        }
+
         const today = exported.today;
         if (![(today || {}).savingsAccounts, (today || {}).investmentAccounts,
               (today || {}).debts, (today || {}).assets].some(Array.isArray) &&
             Object.values(today || {}).some(v => Array.isArray(v) && v.length &&
               v[0] && typeof v[0].kind === 'string')) {
-          throw new Error('ProjectionLab v5-unified shape detected: this write path is blocked until account mapping is verified against the new schema. Use Setup → "Probe PL version" to capture the new layout. No data was changed.');
+          throw new Error('ProjectionLab data shape not recognized (this export is neither the v4 today.* layout nor the v5 documents.currentFinances layout). Write aborted — nothing was changed.');
         }
 
 
@@ -570,6 +672,7 @@ async function handle(msg) {
             debts: (today.debts || []).length,
             assets: (today.assets || []).length,
           },
+          cfAccountCount: Object.keys((((data || {}).documents || {}).currentFinances || {}).accounts || {}).length,
           export: data,
         };
       });
@@ -630,44 +733,109 @@ async function handle(msg) {
       await exportAndBackup(msg.key, 'PL_SYNC_ALL');
       return execInPL(msg.key, async (key, accountUpdates, notesMap, expenseUpdates) => {
         const exported = await window.projectionlabPluginAPI.exportData({ key });
-        const today    = exported.today;
-        if (![(today || {}).savingsAccounts, (today || {}).investmentAccounts,
-              (today || {}).debts, (today || {}).assets].some(Array.isArray) &&
-            Object.values(today || {}).some(v => Array.isArray(v) && v.length &&
-              v[0] && typeof v[0].kind === 'string')) {
-          throw new Error('ProjectionLab v5-unified shape detected: this write path is blocked until account mapping is verified against the new schema. Use Setup → "Probe PL version" to capture the new layout. No data was changed.');
+
+        // Shape detection: v5 (Nov 2026) has documents.currentFinances.accounts
+        // (kind-keyed dict); v4 has today.savingsAccounts/... arrays.
+        const today = exported.today;
+        const v5Cf  = (exported?.documents?.currentFinances) || null;
+        const isV5  = !!(v5Cf && v5Cf.accounts);
+        const api   = window.projectionlabPluginAPI;
+        const legacyArraysExist = [(today || {}).savingsAccounts, (today || {}).investmentAccounts,
+                                   (today || {}).debts, (today || {}).assets].some(Array.isArray);
+        if (!isV5 && !legacyArraysExist) {
+          throw new Error('ProjectionLab data shape not recognized (neither v4 today.* arrays nor v5 currentFinances.accounts present). Write aborted — nothing was changed.');
         }
 
+        const plans = isV5 ? (exported.documents.plans || []) : (exported.plans || []);
 
         // ── Account field updates ────────────────────────────────
-        const acctArrays = [
-          today.savingsAccounts    || [],
-          today.investmentAccounts || [],
-          today.debts              || [],
-          today.assets             || [],
-        ];
+        const MONETARY_FIELDS = ['balance', 'costBasis', 'value', 'purchasePrice'];
         let acctUpdated = 0;
-        for (const { plAccountId, data } of accountUpdates) {
-          for (const arr of acctArrays) {
-            const acct = arr.find(a => String(a.id) === String(plAccountId));
-            if (acct) { Object.assign(acct, data); acctUpdated++; break; }
-          }
-        }
-
-        // ── Notes injection ──────────────────────────────────────
-        const MONARCH_START = '--- Monarch ---';
-        const MONARCH_END   = '--- End Monarch ---';
         let notesUpdated = 0;
-        if (notesMap && Object.keys(notesMap).length) {
-          for (const arr of acctArrays) {
-            for (const acct of arr) {
+        let cfMutated = false;
+
+        if (isV5) {
+          // Monetary patches go through the native updateAccountValues (records
+          // per-account balance history); non-monetary fields (notes) through
+          // updateAccount(force). CF mutation + restore is the fallback only
+          // when the native methods are unavailable.
+          const cfAccounts = v5Cf.accounts;
+          const perAcct = {};
+          for (const { plAccountId, data } of (accountUpdates || [])) {
+            const target = cfAccounts[String(plAccountId)];
+            if (!target) continue; // stale mapping — skip
+            for (const [k, v] of Object.entries(data || {})) {
+              // v4-name translation per kind: 'amount' → debt:balance / real-asset:value
+              let fk = k;
+              if (k === 'amount' && typeof v === 'number') fk = (target.kind === 'real-asset') ? 'value' : 'balance';
+              if (k === 'initialValue') fk = 'purchasePrice';
+              if (MONETARY_FIELDS.includes(fk)) {
+                (perAcct[plAccountId] = perAcct[plAccountId] || {})[fk] = v;
+              } else {
+                let okNative = false;
+                if (typeof api.updateAccount === 'function') {
+                  try { await api.updateAccount(plAccountId, { [fk]: v }, { key, force: true }); okNative = true; } catch (e2) { okNative = false; }
+                }
+                if (!okNative) { Object.assign(target, { [fk]: v }); cfMutated = true; }
+              }
+              acctUpdated++;
+            }
+          }
+          for (const [accountId, values] of Object.entries(perAcct)) {
+            if (typeof api.updateAccountValues === 'function') {
+              await api.updateAccountValues({ key, accountId, values });
+            } else {
+              Object.assign(cfAccounts[String(accountId)], values);
+              cfMutated = true;
+            }
+          }
+
+          // ── Notes injection (v5) ────────────────────────────────
+          const MONARCH_START = '--- Monarch ---';
+          const MONARCH_END   = '--- End Monarch ---';
+          if (notesMap && Object.keys(notesMap).length) {
+            for (const acct of Object.values(cfAccounts)) {
               const names = notesMap[String(acct.id)];
               if (!names) continue;
               const monarchBlock = MONARCH_START + '\n' + names + '\n' + MONARCH_END;
               const existing = (acct.notes || '').replace(/\n?--- Monarch ---[\s\S]*?--- End Monarch ---\n?/g, '').trimEnd();
-              acct.notes    = existing ? existing + '\n\n' + monarchBlock : monarchBlock;
-              acct.hasNotes = true;
+              const newNotes = existing ? existing + '\n\n' + monarchBlock : monarchBlock;
+              let written = false;
+              if (typeof api.updateAccount === 'function') {
+                try { await api.updateAccount(acct.id, { notes: newNotes, hasNotes: true }, { key, force: true }); written = true; } catch (e3) { written = false; }
+              }
+              if (!written) { acct.notes = newNotes; acct.hasNotes = true; cfMutated = true; }
               notesUpdated++;
+            }
+          }
+        } else {
+          const acctArrays = [
+            today.savingsAccounts    || [],
+            today.investmentAccounts || [],
+            today.debts              || [],
+            today.assets             || [],
+          ];
+          for (const { plAccountId, data } of accountUpdates) {
+            for (const arr of acctArrays) {
+              const acct = arr.find(a => String(a.id) === String(plAccountId));
+              if (acct) { Object.assign(acct, data); acctUpdated++; break; }
+            }
+          }
+
+          // ── Notes injection ──────────────────────────────────────
+          const MONARCH_START = '--- Monarch ---';
+          const MONARCH_END   = '--- End Monarch ---';
+          if (notesMap && Object.keys(notesMap).length) {
+            for (const arr of acctArrays) {
+              for (const acct of arr) {
+                const names = notesMap[String(acct.id)];
+                if (!names) continue;
+                const monarchBlock = MONARCH_START + '\n' + names + '\n' + MONARCH_END;
+                const existing = (acct.notes || '').replace(/\n?--- Monarch ---[\s\S]*?--- End Monarch ---\n?/g, '').trimEnd();
+                acct.notes    = existing ? existing + '\n\n' + monarchBlock : monarchBlock;
+                acct.hasNotes = true;
+                notesUpdated++;
+              }
             }
           }
         }
@@ -694,7 +862,7 @@ async function handle(msg) {
           // Pass 0: create brand-new expenses
           for (const { planId, expenseId, newExpenseId, newExpenseName, newFrequency, newExpType, newExpTypeParams, amount, writeField, monarchNames } of expenseUpdates) {
             if (expenseId !== '__CREATE_NEW__') continue;
-            const targetPlan = (exported.plans || []).find(p => p.id === planId);
+            const targetPlan = (plans || []).find(p => p.id === planId);
             if (!targetPlan) continue;
             if (!targetPlan.expenses) targetPlan.expenses = { events: [] };
             if (!targetPlan.expenses.events) targetPlan.expenses.events = [];
@@ -722,7 +890,7 @@ async function handle(msg) {
           // Pass 1: update existing expenses
           for (const { planId, expenseId, amount, writeField, monarchNames } of expenseUpdates) {
             if (expenseId === '__CREATE_NEW__') continue;
-            const plan  = (exported.plans || []).find(p => p.id === planId);
+            const plan  = (plans || []).find(p => p.id === planId);
             const event = plan?.expenses?.events?.find(e => e.id === expenseId);
             if (!event) continue;
             event[writeField || 'amount'] = amount;
@@ -733,7 +901,7 @@ async function handle(msg) {
           // Pass 2: createIfMissing — clone into plans that don't have the expense yet
           for (const { planId, expenseId, createIfMissing, amount, writeField, monarchNames } of expenseUpdates) {
             if (!createIfMissing || expenseId === '__CREATE_NEW__') continue;
-            const targetPlan = (exported.plans || []).find(p => p.id === planId);
+            const targetPlan = (plans || []).find(p => p.id === planId);
             if (!targetPlan) continue;
             if (!targetPlan.expenses) targetPlan.expenses = { events: [] };
             if (!targetPlan.expenses.events) targetPlan.expenses.events = [];
@@ -741,7 +909,7 @@ async function handle(msg) {
             const existingEvent = targetPlan.expenses.events.find(e => e.id === expenseId);
             if (existingEvent) { existingEvent[fieldToWrite] = amount; applyExpenseNotes(existingEvent, monarchNames); expUpdated++; continue; }
             let sourceEvent = null;
-            for (const plan of (exported.plans || [])) {
+            for (const plan of (plans || [])) {
               sourceEvent = plan.expenses?.events?.find(e => e.id === expenseId);
               if (sourceEvent) break;
             }
@@ -755,11 +923,15 @@ async function handle(msg) {
         }
 
         // ── Two restores max ─────────────────────────────────────
-        if (acctUpdated + notesUpdated > 0) {
+        if (isV5) {
+          // Only restore CF when it was mutated directly (fallback paths); native
+          // updateAccountValues/updateAccount writes have already landed.
+          if (cfMutated) await window.projectionlabPluginAPI.restoreCurrentFinances(v5Cf, { key });
+        } else if (acctUpdated + notesUpdated > 0) {
           await window.projectionlabPluginAPI.restoreCurrentFinances(today, { key });
         }
         if (expUpdated > 0) {
-          await window.projectionlabPluginAPI.restorePlans(exported.plans, { key });
+          await window.projectionlabPluginAPI.restorePlans(plans, { key });
         }
 
         return { ok: true, acctUpdated, notesUpdated, expUpdated, exported };
@@ -774,23 +946,43 @@ async function handle(msg) {
         const MONARCH_END   = '--- End Monarch ---';
 
         const exported = await window.projectionlabPluginAPI.exportData({ key });
-        const today    = exported.today;
-        if (![(today || {}).savingsAccounts, (today || {}).investmentAccounts,
-              (today || {}).debts, (today || {}).assets].some(Array.isArray) &&
-            Object.values(today || {}).some(v => Array.isArray(v) && v.length &&
-              v[0] && typeof v[0].kind === 'string')) {
-          throw new Error('ProjectionLab v5-unified shape detected: this write path is blocked until account mapping is verified against the new schema. Use Setup → "Probe PL version" to capture the new layout. No data was changed.');
+        const api = window.projectionlabPluginAPI;
+        let updated = 0;
+
+        // v5: accounts live in documents.currentFinances.accounts; prefer the
+        // native updateAccount (no restore needed), CF-restore only as fallback.
+        const v5Cf = (exported?.documents?.currentFinances) || null;
+        if (v5Cf && v5Cf.accounts) {
+          let needsRestore = false;
+          for (const acct of Object.values(v5Cf.accounts)) {
+            const names = notesMap[String(acct.id)];
+            if (!names) continue;
+            const monarchBlock = MONARCH_START + '\n' + names + '\n' + MONARCH_END;
+            const existing = (acct.notes || '').replace(
+              /\n?--- Monarch ---[\s\S]*?--- End Monarch ---\n?/g, ''
+            ).trimEnd();
+            const newNotes = existing ? existing + '\n\n' + monarchBlock : monarchBlock;
+            let written = false;
+            if (typeof api.updateAccount === 'function') {
+              try { await api.updateAccount(acct.id, { notes: newNotes, hasNotes: true }, { key, force: true }); written = true; } catch (e4) { written = false; }
+            }
+            if (!written) { acct.notes = newNotes; acct.hasNotes = true; needsRestore = true; }
+            updated++;
+          }
+          if (needsRestore) {
+            await window.projectionlabPluginAPI.restoreCurrentFinances(v5Cf, { key });
+          }
+          return { ok: true, updated };
         }
 
-
+        const today = exported.today;
+        if (!today) throw new Error('ProjectionLab data shape not recognized — write aborted, nothing was changed.');
         const arrays = [
           today.savingsAccounts    || [],
           today.investmentAccounts || [],
           today.debts              || [],
           today.assets             || [],
         ];
-
-        let updated = 0;
         for (const arr of arrays) {
           for (const acct of arr) {
             const names = notesMap[String(acct.id)];
@@ -840,13 +1032,15 @@ async function handle(msg) {
       await exportAndBackup(msg.key, 'PL_WRITE_PLAN_EXPENSES');
       return execInPL(msg.key, async (key, expenseUpdates) => {
         const exported = await window.projectionlabPluginAPI.exportData({ key });
+        // v5: plans live under documents.plans; v4 exports carry plans at top level
+        const plans = (exported?.documents?.plans) || exported.plans || [];
 
         let updated = 0;
 
         // Pass 0: create brand-new expenses (expenseId === '__CREATE_NEW__')
         for (const { planId, expenseId, newExpenseId, newExpenseName, newFrequency, newExpType, newExpTypeParams, amount, writeField } of expenseUpdates) {
           if (expenseId !== '__CREATE_NEW__') continue;
-          const targetPlan = (exported.plans || []).find(p => p.id === planId);
+          const targetPlan = (plans || []).find(p => p.id === planId);
           if (!targetPlan) continue;
           if (!targetPlan.expenses) targetPlan.expenses = { events: [] };
           if (!targetPlan.expenses.events) targetPlan.expenses.events = [];
@@ -979,7 +1173,7 @@ async function handle(msg) {
         // Pass 1: update amounts for expenses that already exist in their target plan
         for (const { planId, expenseId, amount, writeField } of expenseUpdates) {
           if (expenseId === '__CREATE_NEW__') continue;
-          const plan = (exported.plans || []).find(p => p.id === planId);
+          const plan = (plans || []).find(p => p.id === planId);
           if (!plan) continue;
           const events = plan.expenses?.events || [];
           const event = events.find(e => e.id === expenseId);
@@ -994,7 +1188,7 @@ async function handle(msg) {
         // exported plan (S.plExpenses can be stale), clone only if truly not there.
         for (const { planId, expenseId, createIfMissing, amount, writeField } of expenseUpdates) {
           if (!createIfMissing || expenseId === '__CREATE_NEW__') continue;
-          const targetPlan = (exported.plans || []).find(p => p.id === planId);
+          const targetPlan = (plans || []).find(p => p.id === planId);
           if (!targetPlan) continue;
           if (!targetPlan.expenses) targetPlan.expenses = { events: [] };
           if (!targetPlan.expenses.events) targetPlan.expenses.events = [];
@@ -1008,7 +1202,7 @@ async function handle(msg) {
           }
 
           let sourceEvent = null;
-          for (const plan of (exported.plans || [])) {
+          for (const plan of (plans || [])) {
             sourceEvent = (plan.expenses?.events || []).find(e => e.id === expenseId);
             if (sourceEvent) break;
           }
@@ -1021,7 +1215,7 @@ async function handle(msg) {
 
         if (updated === 0) return { ok: true, updated };
 
-        await window.projectionlabPluginAPI.restorePlans(exported.plans, { key });
+        await window.projectionlabPluginAPI.restorePlans(plans, { key });
         return { ok: true, updated };
       }, [msg.expenseUpdates]);
     }

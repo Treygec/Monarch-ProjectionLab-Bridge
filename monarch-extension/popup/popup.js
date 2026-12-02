@@ -456,6 +456,7 @@ function setupSetup() {
       S.plAccounts = extractPLAccounts(data);
       S.plExpenses = extractPLExpenses(data);
       await save();
+      migrateMappingsForV5();
       const counts = S.plAccounts.reduce((acc, a) => { acc[a.category]=(acc[a.category]||0)+1; return acc; }, {});
       const summary = Object.entries(counts).map(([k,v]) => `${v} ${k}`).join(', ');
       const planCount = new Set(S.plExpenses.map(e => e.planId)).size;
@@ -861,6 +862,39 @@ function clearStaleMappings() {
 }
 
 function extractPLAccounts(exportData) {
+  // v5 (Nov 2026): accounts live in documents.currentFinances.accounts as a
+  // kind-keyed dict ('account' | 'debt' | 'real-asset'). Real assets carry
+  // value/purchasePrice (no asset-native loan balance — secured loans are
+  // separate debt rows, referenced via securedLoanId).
+  const cf = exportData?.documents?.currentFinances?.accounts;
+  if (cf && typeof cf === 'object' && Object.keys(cf).length) {
+    const results = [];
+    const SAVINGS_TYPES = new Set(['savings', 'checking']);
+    const securedBy = {};  // assetId → secured debt id
+    for (const a of Object.values(cf)) {
+      if (a?.kind === 'debt' && a.securedByAssetId) securedBy[a.securedByAssetId] = a.id;
+    }
+    for (const a of Object.values(cf)) {
+      if (!a?.id || !a?.name || !a?.kind) continue;
+      const id = String(a.id);
+      const name = String(a.name).trim();
+      if (a.kind === 'account') {
+        const category = SAVINGS_TYPES.has(a.type) ? 'savings' : 'investment';
+        results.push({ id, name, category, writeField: 'balance', balance: a.balance ?? 0, kind: 'account', plType: a.type ?? null });
+      } else if (a.kind === 'debt') {
+        results.push({ id, name, category: 'debt', writeField: 'balance', balance: a.balance ?? 0, kind: 'debt', plType: a.type ?? null, securedBy: a.securedByAssetId ?? null });
+      } else if (a.kind === 'real-asset') {
+        const base = { name, category: 'asset', kind: 'real-asset', plType: a.type ?? null, securedLoanId: securedBy[id] ?? null };
+        results.push({ ...base, id, writeField: 'value', subLabel: 'Current Value', balance: a.value ?? 0, displayBal: a.value ?? 0 });
+        results.push({ ...base, id: id + '__purchasePrice', writeField: 'purchasePrice', subLabel: 'Purchase Price', balance: a.purchasePrice ?? 0, displayBal: a.purchasePrice ?? 0 });
+      }
+    }
+    return results.sort((a, b) => {
+      const o = { savings:0, investment:1, debt:2, asset:3 };
+      const co = (o[a.category]??9) - (o[b.category]??9);
+      return co !== 0 ? co : a.name.localeCompare(b.name);
+    });
+  }
   const today = exportData?.today ?? exportData?.currentFinances ?? exportData;
   if (!today) return [];
   const results = [];
@@ -916,7 +950,7 @@ function checkPLVersionCompat() {
 
 // ── PL Plan Expense Extractor ────────────────────────────────
 function extractPLExpenses(exportData) {
-  const plans = exportData?.plans || [];
+  const plans = exportData?.documents?.plans ?? exportData?.plans ?? [];
   const results = [];
   for (const plan of plans) {
     const events = plan.expenses?.events || [];
@@ -1082,9 +1116,12 @@ function getEffectiveBudgetOverride(categoryId) {
 
 function resolvePlMapping(plId) {
   if (plId.endsWith('__balance'))      return { realId: plId.replace('__balance',''),       field: 'balance' };
-  if (plId.endsWith('__initialValue')) return { realId: plId.replace('__initialValue',''), field: 'initialValue' };
+  // v5 renamed the asset purchase-price sub-entry: __initialValue → __purchasePrice
+  if (plId.endsWith('__initialValue')) plId = plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
+  if (plId.endsWith('__purchasePrice')) return { realId: plId.replace('__purchasePrice',''), field: 'purchasePrice' };
   const acct = S.plAccounts.find(a => a.id === plId);
-  // Debts use 'amount'; everything else uses 'balance'. Never default to 'balance' for debts.
+  // Live PL account data wins. v5 native fields: debt→balance (positive = owed),
+  // real asset→value, financial account→balance. (v4: debt→amount, asset→amount/balance.)
   const field = acct ? acct.writeField : 'balance';
   return { realId: plId, field };
 }
@@ -1093,10 +1130,67 @@ function resolvePlMapping(plId) {
 // Corrects stale mappings that were saved with the wrong plField (e.g. 'balance' for a debt).
 function correctPlField(plId, storedField) {
   if (plId.endsWith('__balance'))      return 'balance';
-  if (plId.endsWith('__initialValue')) return 'initialValue';
+  // v5 renamed the asset purchase-price sub-entry: __initialValue → __purchasePrice
+  if (plId.endsWith('__initialValue')) plId = plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
+  if (plId.endsWith('__purchasePrice')) return 'purchasePrice';
   const acct = S.plAccounts.find(a => a.id === plId);
   if (acct) return acct.writeField;  // always trust live PL account data over stored value
   return storedField;                // fall back to stored if PL not loaded
+}
+
+// Translate a v4 write-field name onto the v5 native field for a given PL
+// account. Debt 'amount' → 'balance' (positive = owed); real-asset 'amount' →
+// 'value'; 'initialValue' → 'purchasePrice'. Unknown fields pass through.
+function v5WriteField(plId, field) {
+  // account.kind is set only by v5 extraction — a v4-shaped account list keeps
+  // v4 field names. This must not depend on S.plVersionInfo (probe is optional).
+  const acct = S.plAccounts.find(a => a.id === plId || a.id === String(plId).replace(/__(balance|purchasePrice)$/, ''));
+  if (!acct || !acct.kind) return field;
+  if (field === 'amount')       return acct.kind === 'real-asset' ? 'value' : 'balance';
+  if (field === 'initialValue') return 'purchasePrice';
+  return field;
+}
+
+// ── v5 mapping migration ─────────────────────────────────────
+// Stored mappings created against PL v4 carry v4 field names/entries. Remap
+// them onto v5 native fields once live v5 PL account data is present.
+// Idempotent: safe to call on every account fetch.
+function migrateMappingsForV5() {
+  if (!S.plVersionInfo?.isV5 || !S.plAccounts.length) return;
+  const byId = new Map(S.plAccounts.map(a => [a.id, a]));
+  const remap = (m) => {
+    if (!m || !m.plId) return;
+    if (m.plId.endsWith('__initialValue')) {
+      m.plId = m.plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
+      if (m.plRealId) m.plRealId = m.plRealId.replace('__initialValue', '');
+      m.plField = 'purchasePrice';
+      return;
+    }
+    if (m.plId.endsWith('__balance')) {
+      // v4 asset-loan sub-entry → the secured debt in v5 (when one exists)
+      const realId = m.plId.replace('__balance', '');
+      const loan = S.plAccounts.find(a => a.kind === 'debt' && a.securedBy === realId);
+      if (loan) { m.plId = loan.id; m.plRealId = loan.id; m.plField = 'balance'; }
+      else m.plField = 'balance';
+      return;
+    }
+    const entry = byId.get(m.plId);
+    if (entry) m.plField = entry.writeField;
+  };
+  Object.values(S.mappings).forEach(remap);
+  S.mergeGroups.forEach(g => {
+    remap(g);
+    const isAssetGroup = (S.plAccounts.find(a => a.id === g.plId)?.category === 'asset' || g.plField === 'value');
+    (g.fieldMappings || []).forEach(fm => {
+      if (isAssetGroup) {
+        if (fm.writeField === 'amount')       fm.writeField = 'value';
+        else if (fm.writeField === 'initialValue') fm.writeField = 'purchasePrice';
+      } else if (fm.writeField === 'amount') {
+        fm.writeField = 'balance';
+      }
+    });
+  });
+  save();
 }
 
 // ── Visible accounts (respects showHidden setting) ────────────
@@ -1140,13 +1234,13 @@ function buildPlOptionHTML(selectedId, showAssetSubtypes = true) {
   for (const p of S.plAccounts) {
     if (!groups[p.category]) groups[p.category] = [];
     if (p.category === 'asset') {
-      if (showAssetSubtypes) {
-        // Mapping page: show Current Value + Loan Balance, skip Purchase Price
-        if (p.writeField === 'initialValue') continue;
-      } else {
-        // Merge page: only the primary entry (no sub-entries at all)
-        if (p.writeField !== 'amount') continue;
-      }
+        if (showAssetSubtypes) {
+          // Mapping page: show Current Value + loan/debt rows, skip Purchase Price
+          if (p.writeField === 'initialValue' || p.writeField === 'purchasePrice') continue;
+        } else {
+          // Merge page: only the primary entry (no sub-entries at all)
+          if (p.writeField !== 'amount' && p.writeField !== 'value') continue;
+        }
     }
     groups[p.category].push(p);
   }
@@ -3818,7 +3912,9 @@ async function runSync() {
         // create-merge-single
         const sources = S.monarchAccounts.filter(a => item.monarchIds.includes(a.id));
         const total   = sources.reduce((s, a) => s + (a.balance || 0), 0);
-        const writeField = (pc.plCategory === 'debt') ? 'amount' : 'balance';
+        const writeField = (S.plVersionInfo?.isV5)
+          ? (pc.plCategory === 'asset' ? 'value' : 'balance')
+          : (pc.plCategory === 'debt' ? 'amount' : 'balance');
         accountSpecs.push({
           _ref:         item,
           _type:        'merge-single',
@@ -3851,7 +3947,12 @@ async function runSync() {
         if (spec._type === 'simple') {
           let plId = created.plId;
           const pending = S.pendingCreations[created.monarchId];
-          if (created.plCategory === 'asset' && pending?.writeField && pending.writeField !== 'amount') {
+          const pwf = pending?.writeField || created.writeField || '';
+          if (S.plVersionInfo?.isV5 && created.plCategory === 'asset') {
+            // v5: the only asset sub-entry is purchase price; secured-loan
+            // creations return the debt's id directly.
+            if (pwf === 'initialValue' || pwf === 'purchasePrice') plId = created.plId + '__purchasePrice';
+          } else if (created.plCategory === 'asset' && pending?.writeField && pending.writeField !== 'amount') {
             plId = created.plId + '__' + pending.writeField;
           }
           const { realId, field } = resolvePlMapping(plId);
@@ -3906,7 +4007,7 @@ async function runSync() {
       for (const upd of followUpUpdates) {
         await msg('PL_UPDATE_ACCOUNT', {
           plAccountId: upd.plId,
-          data: { [upd.writeField]: upd.balance },
+          data: { [v5WriteField(upd.plId, upd.writeField)]: upd.balance },
           key: S.plApiKey,
         });
       }
@@ -3940,7 +4041,7 @@ async function runSync() {
     try {
       const res = await msg('PL_UPDATE_ACCOUNT', {
         plAccountId: syncPlan[i].plRealId,
-        data: { [syncPlan[i].plField]: syncPlan[i].writeAmount },
+        data: { [v5WriteField(syncPlan[i].plRealId, syncPlan[i].plField)]: syncPlan[i].writeAmount },
         key: S.plApiKey,
       });
       if (res?.error) throw new Error(res.error);
@@ -3961,7 +4062,7 @@ async function runSync() {
         const bal = ma?.balance ?? fm.balance ?? 0;
         // Collected below — written in PL_SYNC_ALL
         item._fieldUpdates = item._fieldUpdates || [];
-        item._fieldUpdates.push({ plAccountId: item.plRealId, data: { [fm.writeField]: bal } });
+        item._fieldUpdates.push({ plAccountId: item.plRealId, data: { [v5WriteField(item.plRealId, fm.writeField)]: bal } });
       }
       item.status = 'done'; ok++;
     } catch (e) {
@@ -4133,6 +4234,7 @@ async function runSync() {
         S.plAccounts = extractPLAccounts(res.exported);
         S.plExpenses = extractPLExpenses(res.exported);
       }
+      migrateMappingsForV5();
 
     } catch (e) {
       for (const item of syncPlan) {
