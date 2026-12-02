@@ -1021,8 +1021,12 @@ async function handle(msg) {
         throw e;
       } finally { clearTimeout(timeout2); }
       if (!res2.ok) throw new Error(await monarchErrorMessage(res2));
-      const budgets = await res2.json();
-      if (!Array.isArray(budgets)) throw new Error('Unexpected budget response from Monarch API');
+      const body2 = await res2.json().catch(() => null);
+      // Shape: plain array (self-hosted proxy) or { budgets: [...] } envelope
+      const budgets = Array.isArray(body2) ? body2
+        : Array.isArray(body2?.budgets) ? body2.budgets
+        : null;
+      if (!budgets) throw new Error('Unexpected budget response: ' + JSON.stringify(body2 ?? '(unparseable)').slice(0, 300));
       return { budgets };
     }
 

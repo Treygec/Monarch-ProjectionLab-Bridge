@@ -13,6 +13,7 @@ const S = {
   pendingCreations: {},  // monarchId → {name, balance, plCategory, plType, monarchId}
   mergeGroups:      [],  // [{id, plId, plRealId, plField, monarchIds}]
   monarchBudgets:   [],  // [{categoryId, categoryName, groupName, monthlyAmount}]
+  budgetError:      null,  // last budget-fetch failure (diagnostic; surfaced in status)
   plExpenses:       [],  // [{planId, planName, expenseId, expenseName, amount, frequency}]
   budgetMappings:   {},  // categoryId → [{planId, expenseId}]
   budgetMergeGroups:          [], // [{id, name, categoryIds, mappings:[{planId,expenseId,createIfMissing}], sourceOverride}]
@@ -522,7 +523,9 @@ function setupSetup() {
     S.monarchAccounts = data.accounts;
     try {
       const budgetData = await msg('FETCH_MONARCH_BUDGETS');
-      if (!budgetData?.error && Array.isArray(budgetData?.budgets)) {
+      if (budgetData?.error) throw new Error(budgetData.error);
+      if (Array.isArray(budgetData?.budgets)) {
+        S.budgetError = null;
         S.monarchBudgets = budgetData.budgets.map(b => {
           const rawMonths = b.monthlyAmounts || [];
           const latest = rawMonths[rawMonths.length - 1] || {};
@@ -541,7 +544,12 @@ function setupSetup() {
         });
         if (budgetPruned > 0) console.info(`[Monarch Bridge] Pruned ${budgetPruned} stale budget category reference(s)`);
       }
-    } catch (_) { /* non-fatal */ }
+    } catch (budgetErr) {
+      // Budget failures are surfaced (status line + console) instead of being
+      // silently swallowed — "accounts but no budgets" must be diagnosable.
+      console.error('[Monarch Bridge] Budget fetch failed:', budgetErr);
+      S.budgetError = budgetErr?.message || String(budgetErr);
+    }
     const currentIds = new Set(S.monarchAccounts.map(a => a.id));
     let pruned = 0;
     for (const id of Object.keys(S.pendingCreations)) { if (!currentIds.has(id)) { delete S.pendingCreations[id]; pruned++; } }
@@ -554,7 +562,9 @@ function setupSetup() {
     }
     await save();
     const pruneNote = pruned ? ` (${pruned} stale reference${pruned>1?'s':''} removed)` : '';
-    const catNote = S.monarchBudgets.length ? `, ${S.monarchBudgets.length} budget categor${S.monarchBudgets.length===1?'y':'ies'}` : '';
+    const catNote = S.monarchBudgets.length
+      ? `, ${S.monarchBudgets.length} budget categor${S.monarchBudgets.length===1?'y':'ies'}`
+      : (S.budgetError ? ` — ⚠ budgets: ${S.budgetError}` : '');
     status('monarchFetchStatus', `✓ ${S.monarchAccounts.length} accounts${catNote} loaded${pruneNote}`, 'ok');
     byId('monarchStatus').className = 'status-dot ready';
     renderMapping();
