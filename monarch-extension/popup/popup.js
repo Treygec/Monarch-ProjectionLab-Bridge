@@ -11,13 +11,16 @@ const S = {
   plAccounts:       [],  // [{id, name, category, writeField, balance, ...}]
   mappings:         {},  // monarchId → {plId, plRealId, plField}
   pendingCreations: {},  // monarchId → {name, balance, plCategory, plType, monarchId}
+  splitMappings:    {},  // monarchId → [{ plId, plRealId, plField, percentage, pendingCreate? }]
   mergeGroups:      [],  // [{id, plId, plRealId, plField, monarchIds}]
   monarchBudgets:   [],  // [{categoryId, categoryName, groupName, monthlyAmount}]
+  budgetError:      null,  // last budget-fetch failure (diagnostic; surfaced in status)
   plExpenses:       [],  // [{planId, planName, expenseId, expenseName, amount, frequency}]
   budgetMappings:   {},  // categoryId → [{planId, expenseId}]
   budgetMergeGroups:          [], // [{id, name, categoryIds, mappings:[{planId,expenseId,createIfMissing}], sourceOverride}]
   budgetSourceOverrides:      {}, // categoryId → {mode, lookback, aggregation}
   budgetGroupSourceOverrides: {}, // groupName  → {mode, lookback, aggregation}
+  plVersionInfo:    null,   // last PL probe result {version, isV5, hasV5Methods, probedAt}
   plApiKey:         '',
   monarchEmail:        '',
   monarchPassword:     '',
@@ -251,6 +254,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupSettings();
   renderAll();
   checkPLStatus();
+  checkPLVersionCompat();
 });
 
 // ── Storage ──────────────────────────────────────────────────
@@ -258,8 +262,8 @@ async function loadFromStorage() {
   const d = await msg('STORAGE_GET', {
     keys: ['plApiKey','monarchEmail','monarchPassword','monarchSessionToken','monarchApiUrl',
            'connectionMode','firebaseEmail','firebaseIdToken','firebaseRefreshToken','firebaseTokenExpiry',
-           'monarchAccounts','plAccounts',
-           'mappings','pendingCreations','mergeGroups','settings',
+           'monarchAccounts','plAccounts','plVersionInfo',
+           'mappings','pendingCreations','splitMappings','mergeGroups','settings',
            'monarchBudgets','plExpenses','budgetMappings','budgetMergeGroups',
            'budgetSourceOverrides','budgetGroupSourceOverrides'],
   });
@@ -275,8 +279,10 @@ async function loadFromStorage() {
   if (d.firebaseTokenExpiry)    S.firebaseTokenExpiry    = d.firebaseTokenExpiry;
   if (d.monarchAccounts)   S.monarchAccounts   = d.monarchAccounts;
   if (d.plAccounts)        S.plAccounts        = d.plAccounts;
+  if (d.plVersionInfo)     S.plVersionInfo     = d.plVersionInfo;
   if (d.mappings)          S.mappings          = d.mappings;
   if (d.pendingCreations)  S.pendingCreations  = d.pendingCreations;
+  if (d.splitMappings)     S.splitMappings     = d.splitMappings;
   if (d.mergeGroups)       S.mergeGroups       = d.mergeGroups;
   if (d.settings)          S.settings          = { ...S.settings, ...d.settings };
   if (d.monarchBudgets)    S.monarchBudgets    = d.monarchBudgets;
@@ -299,8 +305,9 @@ async function save() {
   await msg('STORAGE_SET', { data: {
     plApiKey: S.plApiKey, monarchEmail: S.monarchEmail, monarchPassword: S.monarchPassword, monarchSessionToken: S.monarchSessionToken, monarchApiUrl: S.monarchApiUrl,
     connectionMode: S.connectionMode,
-    monarchAccounts: S.monarchAccounts, plAccounts: S.plAccounts,
+    monarchAccounts: S.monarchAccounts, plAccounts: S.plAccounts, plVersionInfo: S.plVersionInfo,
     mappings: S.mappings, pendingCreations: S.pendingCreations,
+    splitMappings: S.splitMappings,
     mergeGroups: S.mergeGroups, settings: S.settings,
     monarchBudgets: S.monarchBudgets, plExpenses: S.plExpenses,
     budgetMappings: S.budgetMappings,
@@ -453,6 +460,7 @@ function setupSetup() {
       S.plAccounts = extractPLAccounts(data);
       S.plExpenses = extractPLExpenses(data);
       await save();
+      migrateMappingsForV5();
       const counts = S.plAccounts.reduce((acc, a) => { acc[a.category]=(acc[a.category]||0)+1; return acc; }, {});
       const summary = Object.entries(counts).map(([k,v]) => `${v} ${k}`).join(', ');
       const planCount = new Set(S.plExpenses.map(e => e.planId)).size;
@@ -460,6 +468,7 @@ function setupSetup() {
       byId('plStatus').className = 'status-dot ready';
       detectStaleMappings();
       renderMapping();
+      checkPLVersionCompat();
     } catch (e) {
       if (isCspError(e.message)) {
         byId('plStatus').className = 'status-dot error';
@@ -517,7 +526,9 @@ function setupSetup() {
     S.monarchAccounts = data.accounts;
     try {
       const budgetData = await msg('FETCH_MONARCH_BUDGETS');
-      if (!budgetData?.error && Array.isArray(budgetData?.budgets)) {
+      if (budgetData?.error) throw new Error(budgetData.error);
+      if (Array.isArray(budgetData?.budgets)) {
+        S.budgetError = null;
         S.monarchBudgets = budgetData.budgets.map(b => {
           const rawMonths = b.monthlyAmounts || [];
           const latest = rawMonths[rawMonths.length - 1] || {};
@@ -536,11 +547,17 @@ function setupSetup() {
         });
         if (budgetPruned > 0) console.info(`[Monarch Bridge] Pruned ${budgetPruned} stale budget category reference(s)`);
       }
-    } catch (_) { /* non-fatal */ }
+    } catch (budgetErr) {
+      // Budget failures are surfaced (status line + console) instead of being
+      // silently swallowed — "accounts but no budgets" must be diagnosable.
+      console.error('[Monarch Bridge] Budget fetch failed:', budgetErr);
+      S.budgetError = budgetErr?.message || String(budgetErr);
+    }
     const currentIds = new Set(S.monarchAccounts.map(a => a.id));
     let pruned = 0;
     for (const id of Object.keys(S.pendingCreations)) { if (!currentIds.has(id)) { delete S.pendingCreations[id]; pruned++; } }
     for (const id of Object.keys(S.mappings)) { if (!currentIds.has(id)) { delete S.mappings[id]; pruned++; } }
+    for (const id of Object.keys(S.splitMappings)) { if (!currentIds.has(id)) { delete S.splitMappings[id]; pruned++; } }
     for (const g of S.mergeGroups) {
       const before = g.monarchIds.length;
       g.monarchIds = g.monarchIds.filter(id => currentIds.has(id));
@@ -549,7 +566,9 @@ function setupSetup() {
     }
     await save();
     const pruneNote = pruned ? ` (${pruned} stale reference${pruned>1?'s':''} removed)` : '';
-    const catNote = S.monarchBudgets.length ? `, ${S.monarchBudgets.length} budget categor${S.monarchBudgets.length===1?'y':'ies'}` : '';
+    const catNote = S.monarchBudgets.length
+      ? `, ${S.monarchBudgets.length} budget categor${S.monarchBudgets.length===1?'y':'ies'}`
+      : (S.budgetError ? ` — ⚠ budgets: ${S.budgetError}` : '');
     status('monarchFetchStatus', `✓ ${S.monarchAccounts.length} accounts${catNote} loaded${pruneNote}`, 'ok');
     byId('monarchStatus').className = 'status-dot ready';
     renderMapping();
@@ -718,6 +737,63 @@ function setupSetup() {
     } catch (e) { toast(e.message, 'err'); }
     finally { setLoading('debugExportBtn', false); }
   });
+
+  // ── PL v5 compat: one-click probe (read-only) ────────────────
+  byId('probePlVersionBtn').addEventListener('click', async () => {
+    const key = byId('plApiKey').value.trim();
+    if (!key) { toast('Enter your PL API key first', 'err'); return; }
+    setLoading('probePlVersionBtn', true);
+    try {
+      const probe = await msg('PL_PROBE_VERSION', { key });
+      if (probe?.error) throw new Error(probe.error);
+      const version = probe.meta?.version || probe.seenVersion || 'unknown';
+      const a = probe.accountArrays || {};
+      const legacyTotal = (a.savingsAccounts || 0) + (a.investmentAccounts || 0) + (a.debts || 0) + (a.assets || 0);
+      S.plVersionInfo = {
+        version, isV5: !!probe.hasV5Methods || String(version).startsWith('5'),
+        hasV5Methods: !!probe.hasV5Methods,
+        todayKeys: probe.todayKeys || null, apiMethods: probe.apiMethods || null,
+        todaySchema: probe.todaySchema ?? null, legacyAccountCount: legacyTotal,
+        probedAt: Date.now(),
+      };
+      await save();
+      // Full structural dump as a downloadable fixture (NOT persisted to storage)
+      const blob = new Blob([JSON.stringify(probe, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'pl-probe-fixture.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      status('plFetchStatus', `✓ Probed: PL ${version} — v5 methods ${probe.hasV5Methods ? 'present' : 'absent'} — fixture downloaded`, 'ok');
+      checkPLVersionCompat();
+    } catch (e) {
+      status('plFetchStatus', `✗ Probe: ${e.message}`, 'err');
+      toast('Probe failed: ' + e.message, 'err');
+    } finally { setLoading('probePlVersionBtn', false); }
+  });
+
+  // ── PL v5 compat: download rolling pre-restore snapshots ─────
+  byId('downloadPreSyncBackupsBtn').addEventListener('click', async () => {
+    setLoading('downloadPreSyncBackupsBtn', true);
+    try {
+      const res = await msg('PL_LIST_PRE_BACKUPS', {});
+      if (res?.error) throw new Error(res.error);
+      const items = res.items || [];
+      if (!items.length) { toast('No pre-sync backups stored yet', 'err'); return; }
+      const full = await msg('STORAGE_GET', { keys: items.map(i => i.storageKey) });
+      const payload = { exportedAt: Date.now(), count: items.length, backups: items.map(i => full[i.storageKey]) };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'pl-presync-backups.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast(`Downloaded ${items.length} pre-sync backup${items.length !== 1 ? 's' : ''}`, 'ok');
+    } catch (e) { toast(e.message, 'err'); }
+    finally { setLoading('downloadPreSyncBackupsBtn', false); }
+  });
+
+  byId('dismissPlVersionBtn').addEventListener('click', () => {
+    byId('plVersionBanner').style.display = 'none';
+  });
 }
 
 // ── PL Account Extractor ─────────────────────────────────────
@@ -731,6 +807,12 @@ function detectStaleMappings() {
   // Account mappings
   for (const [, m] of Object.entries(S.mappings)) {
     if (m?.plRealId && !validPlRealIds.has(m.plRealId)) stale++;
+  }
+  // Split mappings
+  for (const targets of Object.values(S.splitMappings)) {
+    for (const sp of targets) {
+      if (sp.plRealId && !validPlRealIds.has(sp.plRealId)) stale++;
+    }
   }
   // Merge groups (non-pending)
   for (const g of S.mergeGroups) {
@@ -772,6 +854,15 @@ function clearStaleMappings() {
       delete S.mappings[monarchId]; removed++;
     }
   }
+  // Split mappings — remove stale targets, drop split if all targets are stale
+  for (const [monarchId, targets] of Object.entries(S.splitMappings)) {
+    const before = targets.length;
+    S.splitMappings[monarchId] = targets.filter(sp =>
+      !sp.plRealId || validPlRealIds.has(sp.plRealId)
+    );
+    removed += before - S.splitMappings[monarchId].length;
+    if (!S.splitMappings[monarchId].length) delete S.splitMappings[monarchId];
+  }
   // Merge groups
   for (const g of S.mergeGroups) {
     if (g.plRealId && !g.pendingCreate && !validPlRealIds.has(g.plRealId)) {
@@ -800,6 +891,39 @@ function clearStaleMappings() {
 }
 
 function extractPLAccounts(exportData) {
+  // v5 (Nov 2026): accounts live in documents.currentFinances.accounts as a
+  // kind-keyed dict ('account' | 'debt' | 'real-asset'). Real assets carry
+  // value/purchasePrice (no asset-native loan balance — secured loans are
+  // separate debt rows, referenced via securedLoanId).
+  const cf = exportData?.documents?.currentFinances?.accounts;
+  if (cf && typeof cf === 'object' && Object.keys(cf).length) {
+    const results = [];
+    const SAVINGS_TYPES = new Set(['savings', 'checking']);
+    const securedBy = {};  // assetId → secured debt id
+    for (const a of Object.values(cf)) {
+      if (a?.kind === 'debt' && a.securedByAssetId) securedBy[a.securedByAssetId] = a.id;
+    }
+    for (const a of Object.values(cf)) {
+      if (!a?.id || !a?.name || !a?.kind) continue;
+      const id = String(a.id);
+      const name = String(a.name).trim();
+      if (a.kind === 'account') {
+        const category = SAVINGS_TYPES.has(a.type) ? 'savings' : 'investment';
+        results.push({ id, name, category, writeField: 'balance', balance: a.balance ?? 0, kind: 'account', plType: a.type ?? null });
+      } else if (a.kind === 'debt') {
+        results.push({ id, name, category: 'debt', writeField: 'balance', balance: a.balance ?? 0, kind: 'debt', plType: a.type ?? null, securedBy: a.securedByAssetId ?? null });
+      } else if (a.kind === 'real-asset') {
+        const base = { name, category: 'asset', kind: 'real-asset', plType: a.type ?? null, securedLoanId: securedBy[id] ?? null };
+        results.push({ ...base, id, writeField: 'value', subLabel: 'Current Value', balance: a.value ?? 0, displayBal: a.value ?? 0 });
+        results.push({ ...base, id: id + '__purchasePrice', writeField: 'purchasePrice', subLabel: 'Purchase Price', balance: a.purchasePrice ?? 0, displayBal: a.purchasePrice ?? 0 });
+      }
+    }
+    return results.sort((a, b) => {
+      const o = { savings:0, investment:1, debt:2, asset:3 };
+      const co = (o[a.category]??9) - (o[b.category]??9);
+      return co !== 0 ? co : a.name.localeCompare(b.name);
+    });
+  }
   const today = exportData?.today ?? exportData?.currentFinances ?? exportData;
   if (!today) return [];
   const results = [];
@@ -828,9 +952,34 @@ function extractPLAccounts(exportData) {
   });
 }
 
+// ── PL Version Compatibility (v5) banner ─────────────────────
+const PL_PROBE_MAX_AGE = 24 * 60 * 60 * 1000; // treat probe results as current for 24h
+
+function checkPLVersionCompat() {
+  const el  = byId('plVersionBanner');
+  const txt = byId('plVersionText');
+  if (!el || !txt) return;
+  const info = S.plVersionInfo;
+  if (!info || (Date.now() - (info.probedAt || 0)) > PL_PROBE_MAX_AGE) {
+    el.style.display = 'none';
+    return;
+  }
+  const parts = [
+    `PL ${info.version || 'version unknown'}`,
+    `Plugin API ${info.hasV5Methods ? 'v5 methods present' : 'v4-style only'}`,
+  ];
+  // v5 detected → amber accent (inline style beats any class)
+  el.style.border = info.isV5 ? '1px solid #F59E0B' : '1px solid var(--border)';
+  if (info.isV5) {
+    parts.push('v5 detected: Net Worth is now the source of truth — verify account mappings after migration');
+  }
+  txt.textContent = parts.join(' — ');
+  el.style.display = 'block';
+}
+
 // ── PL Plan Expense Extractor ────────────────────────────────
 function extractPLExpenses(exportData) {
-  const plans = exportData?.plans || [];
+  const plans = exportData?.documents?.plans ?? exportData?.plans ?? [];
   const results = [];
   for (const plan of plans) {
     const events = plan.expenses?.events || [];
@@ -996,9 +1145,12 @@ function getEffectiveBudgetOverride(categoryId) {
 
 function resolvePlMapping(plId) {
   if (plId.endsWith('__balance'))      return { realId: plId.replace('__balance',''),       field: 'balance' };
-  if (plId.endsWith('__initialValue')) return { realId: plId.replace('__initialValue',''), field: 'initialValue' };
+  // v5 renamed the asset purchase-price sub-entry: __initialValue → __purchasePrice
+  if (plId.endsWith('__initialValue')) plId = plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
+  if (plId.endsWith('__purchasePrice')) return { realId: plId.replace('__purchasePrice',''), field: 'purchasePrice' };
   const acct = S.plAccounts.find(a => a.id === plId);
-  // Debts use 'amount'; everything else uses 'balance'. Never default to 'balance' for debts.
+  // Live PL account data wins. v5 native fields: debt→balance (positive = owed),
+  // real asset→value, financial account→balance. (v4: debt→amount, asset→amount/balance.)
   const field = acct ? acct.writeField : 'balance';
   return { realId: plId, field };
 }
@@ -1007,10 +1159,73 @@ function resolvePlMapping(plId) {
 // Corrects stale mappings that were saved with the wrong plField (e.g. 'balance' for a debt).
 function correctPlField(plId, storedField) {
   if (plId.endsWith('__balance'))      return 'balance';
-  if (plId.endsWith('__initialValue')) return 'initialValue';
+  // v5 renamed the asset purchase-price sub-entry: __initialValue → __purchasePrice
+  if (plId.endsWith('__initialValue')) plId = plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
+  if (plId.endsWith('__purchasePrice')) return 'purchasePrice';
   const acct = S.plAccounts.find(a => a.id === plId);
-  if (acct) return acct.writeField;  // always trust live PL account data over stored value
+  if (acct) {
+    // PR3 fix: assets have multiple valid write fields (value/purchasePrice/loan
+    // balance) — never override the user's explicit stored choice. Non-asset
+    // accounts have a deterministic write field, so trust live PL data.
+    if (acct.category === 'asset') return storedField || acct.writeField;
+    return acct.writeField;
+  }
   return storedField;                // fall back to stored if PL not loaded
+}
+
+// Translate a v4 write-field name onto the v5 native field for a given PL
+// account. Debt 'amount' → 'balance' (positive = owed); real-asset 'amount' →
+// 'value'; 'initialValue' → 'purchasePrice'. Unknown fields pass through.
+function v5WriteField(plId, field) {
+  // account.kind is set only by v5 extraction — a v4-shaped account list keeps
+  // v4 field names. This must not depend on S.plVersionInfo (probe is optional).
+  const acct = S.plAccounts.find(a => a.id === plId || a.id === String(plId).replace(/__(balance|purchasePrice)$/, ''));
+  if (!acct || !acct.kind) return field;
+  if (field === 'amount')       return acct.kind === 'real-asset' ? 'value' : 'balance';
+  if (field === 'initialValue') return 'purchasePrice';
+  return field;
+}
+
+// ── v5 mapping migration ─────────────────────────────────────
+// Stored mappings created against PL v4 carry v4 field names/entries. Remap
+// them onto v5 native fields once live v5 PL account data is present.
+// Idempotent: safe to call on every account fetch.
+function migrateMappingsForV5() {
+  if (!S.plVersionInfo?.isV5 || !S.plAccounts.length) return;
+  const byId = new Map(S.plAccounts.map(a => [a.id, a]));
+  const remap = (m) => {
+    if (!m || !m.plId) return;
+    if (m.plId.endsWith('__initialValue')) {
+      m.plId = m.plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
+      if (m.plRealId) m.plRealId = m.plRealId.replace('__initialValue', '');
+      m.plField = 'purchasePrice';
+      return;
+    }
+    if (m.plId.endsWith('__balance')) {
+      // v4 asset-loan sub-entry → the secured debt in v5 (when one exists)
+      const realId = m.plId.replace('__balance', '');
+      const loan = S.plAccounts.find(a => a.kind === 'debt' && a.securedBy === realId);
+      if (loan) { m.plId = loan.id; m.plRealId = loan.id; m.plField = 'balance'; }
+      else m.plField = 'balance';
+      return;
+    }
+    const entry = byId.get(m.plId);
+    if (entry) m.plField = entry.writeField;
+  };
+  Object.values(S.mappings).forEach(remap);
+  S.mergeGroups.forEach(g => {
+    remap(g);
+    const isAssetGroup = (S.plAccounts.find(a => a.id === g.plId)?.category === 'asset' || g.plField === 'value');
+    (g.fieldMappings || []).forEach(fm => {
+      if (isAssetGroup) {
+        if (fm.writeField === 'amount')       fm.writeField = 'value';
+        else if (fm.writeField === 'initialValue') fm.writeField = 'purchasePrice';
+      } else if (fm.writeField === 'amount') {
+        fm.writeField = 'balance';
+      }
+    });
+  });
+  save();
 }
 
 // ── Visible accounts (respects showHidden setting) ────────────
@@ -1047,6 +1262,7 @@ function setupMapping() {
 function buildPlOptionHTML(selectedId, showAssetSubtypes = true) {
   let html = '<option value="">— unmapped —</option>';
   html += `<option value="__CREATE_NEW__" class="create-opt">✦ Create new PL account…</option>`;
+  html += `<option value="__SPLIT__" class="create-opt">⊞ Split into multiple PL accounts…</option>`;
 
   if (!S.plAccounts.length) return html;
 
@@ -1054,13 +1270,13 @@ function buildPlOptionHTML(selectedId, showAssetSubtypes = true) {
   for (const p of S.plAccounts) {
     if (!groups[p.category]) groups[p.category] = [];
     if (p.category === 'asset') {
-      if (showAssetSubtypes) {
-        // Mapping page: show Current Value + Loan Balance, skip Purchase Price
-        if (p.writeField === 'initialValue') continue;
-      } else {
-        // Merge page: only the primary entry (no sub-entries at all)
-        if (p.writeField !== 'amount') continue;
-      }
+        if (showAssetSubtypes) {
+          // Mapping page: show Current Value + loan/debt rows, skip Purchase Price
+          if (p.writeField === 'initialValue' || p.writeField === 'purchasePrice') continue;
+        } else {
+          // Merge page: only the primary entry (no sub-entries at all)
+          if (p.writeField !== 'amount' && p.writeField !== 'value') continue;
+        }
     }
     groups[p.category].push(p);
   }
@@ -1078,7 +1294,7 @@ function buildPlOptionHTML(selectedId, showAssetSubtypes = true) {
 function updateCreateAllBtn() {
   const mergedIds = new Set(S.mergeGroups.flatMap(g => g.monarchIds));
   const unmappedCount = visibleMonarchAccounts().filter(a =>
-    !S.mappings[a.id] && !mergedIds.has(a.id) && !S.pendingCreations[a.id]
+    !S.mappings[a.id] && !mergedIds.has(a.id) && !S.pendingCreations[a.id] && !S.splitMappings[a.id]
   ).length;
   const btn = byId('createAllBtn');
   btn.textContent = `✦ Create all unmapped (${unmappedCount})`;
@@ -1114,17 +1330,34 @@ function renderMapping() {
       ? `<span class="create-badge">${CATEGORY_LABELS[creation.plCategory] || creation.plCategory}</span>`
       : '';
 
+    // If this account has a split mapping, show the split badge
+    const hasSplit = !!S.splitMappings[a.id];
+    const splitBadge = hasSplit
+      ? `<span class="create-badge" style="background:var(--blue);color:#fff">split</span>`
+      : '';
+
     return `
-      <div class="map-row ${isMerged ? 'merged' : ''} ${creation ? 'has-creation' : ''}"
+      <div class="map-row ${isMerged ? 'merged' : ''} ${creation ? 'has-creation' : ''} ${hasSplit ? 'has-split' : ''}"
            data-monarch-id="${a.id}">
         <div class="map-source">
-          <div class="map-source-name">${esc(a.name)}${creationBadge}</div>
+          <div class="map-source-name">${esc(a.name)}${creationBadge}${splitBadge}</div>
           <div class="map-source-bal">${fmt(a.balance)}${isMerged ? ' · <span style="color:var(--amber)">in merge</span>' : ''}
           </div>
         </div>
         <div class="map-arrow">→</div>
         <div class="map-dest">
           ${(() => {
+            if (hasSplit) {
+              const splits = S.splitMappings[a.id];
+              const rows = splits.map((sp, i) => {
+                const plAcct = S.plAccounts.find(p => p.id === sp.plId);
+                const label = plAcct ? (plAcct.subLabel ? `${plAcct.name} → ${plAcct.subLabel}` : plAcct.name) : (sp.pendingCreate ? `New: ${sp.pendingCreate.name}` : sp.plId);
+                const pct = sp.percentage || 0;
+                const amt = (a.balance || 0) * pct / 100;
+                return `<div class="split-row-display" style="font-size:11px;padding:2px 0;color:var(--blue)">${esc(label)} · ${pct}% (${fmt(amt)})</div>`;
+              }).join('');
+              return `<div style="cursor:pointer" data-split-edit-mid="${a.id}">${rows}<div style="font-size:12px;color:var(--txt2)">click to edit split</div></div>`;
+            }
             if (creation) {
               const wfLabels = {amount:'Current Value',balance:'Loan Balance',initialValue:'Purchase Price'};
               if (creation.failedAt) {
@@ -1165,7 +1398,9 @@ function renderMapping() {
         </div>
         ${isMerged
           ? '<span class="map-info-icon" title="This account is managed from the Merge tab">ⓘ</span>'
-          : `<button class="map-remove" data-monarch-id="${a.id}" title="Clear">✕</button>`
+          : hasSplit
+            ? `<button class="map-remove" data-monarch-id="${a.id}" data-split-clear="1" title="Clear split">✕</button>`
+            : `<button class="map-remove" data-monarch-id="${a.id}" title="Clear">✕</button>`
         }
       </div>
       <!-- inline creation form placeholder -->
@@ -1197,6 +1432,11 @@ function setupMappingListDelegation() {
         showCreationForm(mid);
         return;
       }
+      if (sel.value === '__SPLIT__') {
+        sel.value = '';
+        showSplitForm(mid);
+        return;
+      }
       const plId = sel.value;
       if (plId) {
         const { realId, field } = resolvePlMapping(plId);
@@ -1218,12 +1458,42 @@ function setupMappingListDelegation() {
       const formEl = e.target.closest('.creation-form');
       if (formEl) syncOverrideRows(formEl);
     }
+
+    // Split percentage input — update live total and per-row amount display
+    if (e.target.classList.contains('sf-pct-input')) {
+      const formEl = e.target.closest('.creation-form');
+      if (!formEl) return;
+      const a = S.monarchAccounts.find(ac => ac.id === formEl.id.replace('creation-form-', ''));
+      const balance = a?.balance || 0;
+      // Update this row's amount display
+      const row = e.target.closest('.sf-target-row');
+      if (row) {
+        const amtSpan = row.querySelector('span[style*="min-width"]');
+        if (amtSpan) {
+          const pct = parseFloat(e.target.value) || 0;
+          amtSpan.textContent = fmt(balance * pct / 100);
+        }
+      }
+      // Update total
+      const allPcts = formEl.querySelectorAll('.sf-pct-input');
+      let total = 0;
+      allPcts.forEach(inp => { total += parseFloat(inp.value) || 0; });
+      const totalEl = formEl.querySelector('.sf-total-pct');
+      if (totalEl) {
+        totalEl.textContent = String(Math.round(total * 10) / 10);
+        totalEl.style.color = Math.abs(total - 100) > 0.5 ? 'var(--red)' : 'var(--green)';
+      }
+    }
   });
 
   list.addEventListener('click', async e => {
     // Edit creation summary → reopen form
     const summary = e.target.closest('.creation-summary[data-edit-mid]');
     if (summary) { showCreationForm(summary.dataset.editMid); return; }
+
+    // Edit split mapping → reopen split form
+    const splitEdit = e.target.closest('[data-split-edit-mid]');
+    if (splitEdit) { showSplitForm(splitEdit.dataset.splitEditMid); return; }
 
     // Retry failed creation
     const retry = e.target.closest('.creation-retry');
@@ -1247,11 +1517,16 @@ function setupMappingListDelegation() {
       return;
     }
 
-    // Remove mapping
+    // Remove mapping (also clears split if data-split-clear is set)
     const remove = e.target.closest('.map-remove');
     if (remove) {
-      delete S.mappings[remove.dataset.monarchId];
-      delete S.pendingCreations[remove.dataset.monarchId];
+      const mid = remove.dataset.monarchId;
+      if (remove.dataset.splitClear) {
+        delete S.splitMappings[mid];
+      } else {
+        delete S.mappings[mid];
+        delete S.pendingCreations[mid];
+      }
       renderMapping();
       return;
     }
@@ -1268,6 +1543,35 @@ function setupMappingListDelegation() {
     if (cfCancel) {
       const formEl = cfCancel.closest('.creation-form');
       if (formEl) { formEl.classList.add('hidden'); renderMapping(); }
+      return;
+    }
+
+    // Save / cancel inline split form buttons
+    const sfSave = e.target.closest('.sf-save');
+    if (sfSave) {
+      const formEl = sfSave.closest('.creation-form');
+      const monarchId = formEl?.id?.replace('creation-form-', '');
+      if (monarchId && formEl) saveSplitForm(monarchId, formEl);
+      return;
+    }
+    const sfCancel = e.target.closest('.sf-cancel');
+    if (sfCancel) {
+      const formEl = sfCancel.closest('.creation-form');
+      if (formEl) { formEl.classList.add('hidden'); renderMapping(); }
+      return;
+    }
+
+    // Add / remove split target rows
+    const sfAddRow = e.target.closest('.sf-add-row');
+    if (sfAddRow) {
+      const formEl = sfAddRow.closest('.creation-form');
+      if (formEl) addSplitRow(formEl);
+      return;
+    }
+    const sfRemoveRow = e.target.closest('.sf-remove-row');
+    if (sfRemoveRow) {
+      const row = sfRemoveRow.closest('.sf-target-row');
+      if (row) row.remove();
       return;
     }
   });
@@ -1511,6 +1815,130 @@ function saveCreationForm(monarchId, formEl) {
   delete S.mappings[monarchId];
   renderMapping();
   toast(`"${name}" queued for creation`, 'ok');
+}
+
+// ── Inline split form ────────────────────────────────────────
+// Lets a user split one Monarch account into multiple PL accounts by percentage.
+function showSplitForm(monarchId, closeOthers = true) {
+  if (closeOthers) {
+    document.querySelectorAll('.creation-form:not(.hidden)').forEach(f => f.classList.add('hidden'));
+  }
+
+  const a = S.monarchAccounts.find(ac => ac.id === monarchId);
+  if (!a) return;
+  const formEl = byId(`creation-form-${monarchId}`);
+  if (!formEl) return;
+
+  const existing = S.splitMappings[monarchId] || [];
+  formEl.innerHTML = buildSplitFormHTML(monarchId, a, existing);
+  formEl.classList.remove('hidden');
+}
+
+function buildSplitFormHTML(monarchId, a, existingSplits) {
+  const balance = a.balance || 0;
+
+  // If no existing splits, start with 2 empty rows
+  const splits = existingSplits.length ? existingSplits : [
+    { plId: '', plRealId: '', plField: '', percentage: 50, pendingCreate: null },
+    { plId: '', plRealId: '', plField: '', percentage: 50, pendingCreate: null },
+  ];
+
+  const rowsHtml = splits.map((sp, i) => buildSplitTargetRowHTML(sp, i, balance)).join('');
+
+  return `
+    <div class="cf-inner">
+      <div class="cf-label" style="margin-bottom:6px">
+        Split <strong>${esc(a.name)}</strong> (${fmt(balance)}) into multiple PL accounts
+      </div>
+      <div class="cf-label" style="margin-bottom:4px;font-size:12px;color:var(--txt2)">
+        Each target can map to an existing PL account or create a new one. Percentages must sum to 100%.
+      </div>
+      <div class="sf-targets">${rowsHtml}</div>
+      <div class="cf-row" style="margin-top:4px">
+        <button class="btn btn-ghost btn-sm sf-add-row">+ Add target</button>
+        <span class="sf-total-label" style="font-size:12px;margin-left:8px">Total: <span class="sf-total-pct">100</span>%</span>
+      </div>
+      <div class="cf-actions">
+        <button class="btn btn-primary btn-sm sf-save">Save Split</button>
+        <button class="btn btn-ghost btn-sm sf-cancel">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function buildSplitTargetRowHTML(sp, index, balance) {
+  const plId = sp.plId || '';
+  const pct = sp.percentage || 0;
+  const amt = balance * pct / 100;
+
+  return `
+    <div class="sf-target-row" style="display:flex;align-items:center;gap:6px;margin-bottom:4px;padding:4px;background:var(--bg2);border-radius:4px">
+      <select class="select-input sf-pl-select" style="font-size:11px;padding:4px 24px 4px 8px;flex:1" data-index="${index}">
+        ${buildPlOptionHTML(plId)}
+      </select>
+      <input type="number" class="text-input sf-pct-input" value="${pct}" min="0" max="100" step="1"
+        style="font-size:11px;padding:4px 6px;width:60px;text-align:right" data-index="${index}" title="Percentage of balance"/>
+      <span style="font-size:11px;color:var(--txt2);min-width:60px">${fmt(amt)}</span>
+      ${index >= 2 ? '<button class="btn btn-ghost btn-sm sf-remove-row" style="padding:2px 6px">✕</button>' : ''}
+    </div>`;
+}
+
+function addSplitRow(formEl) {
+  const container = formEl.querySelector('.sf-targets');
+  if (!container) return;
+  const a = S.monarchAccounts.find(ac => ac.id === formEl.id.replace('creation-form-', ''));
+  const balance = a?.balance || 0;
+  const index = container.querySelectorAll('.sf-target-row').length;
+  const div = document.createElement('div');
+  div.innerHTML = buildSplitTargetRowHTML({ plId: '', plRealId: '', plField: '', percentage: 0 }, index, balance);
+  container.appendChild(div.firstElementChild);
+}
+
+function saveSplitForm(monarchId, formEl) {
+  const a = S.monarchAccounts.find(ac => ac.id === monarchId);
+  if (!a) return;
+  const balance = a.balance || 0;
+
+  const rowEls = formEl.querySelectorAll('.sf-target-row');
+  const targets = [];
+  let totalPct = 0;
+
+  for (const rowEl of rowEls) {
+    const sel = rowEl.querySelector('.sf-pl-select');
+    const pctInput = rowEl.querySelector('.sf-pct-input');
+    const plId = sel.value;
+    const pct = parseFloat(pctInput.value) || 0;
+
+    if (!plId || plId === '__CREATE_NEW__' || plId === '__SPLIT__') {
+      // For now, only existing PL accounts are supported in splits.
+      // Create-new in splits can be a future enhancement.
+      if (plId === '__CREATE_NEW__') {
+        toast('Creating new accounts in splits is not yet supported — select an existing PL account', 'err');
+        return;
+      }
+      continue;
+    }
+
+    const { realId, field } = resolvePlMapping(plId);
+    totalPct += pct;
+    targets.push({ plId, plRealId: realId, plField: field, percentage: pct });
+  }
+
+  if (targets.length < 2) {
+    toast('At least 2 targets are required for a split', 'err');
+    return;
+  }
+
+  if (Math.abs(totalPct - 100) > 0.5) {
+    toast(`Percentages must sum to 100% (currently ${totalPct}%)`, 'err');
+    return;
+  }
+
+  S.splitMappings[monarchId] = targets;
+  delete S.mappings[monarchId];
+  delete S.pendingCreations[monarchId];
+  formEl.classList.add('hidden');
+  renderMapping();
+  toast(`Split saved: ${targets.length} targets`, 'ok');
 }
 
 // ── Auto-map ──────────────────────────────────────────────────
@@ -3507,7 +3935,7 @@ function buildSyncPlan() {
       const total   = sources.reduce((s, a) => s + (a.balance || 0), 0);
       const plAcct  = S.plAccounts.find(p => p.id === g.plId);
       const plLabel = plAcct ? (plAcct.subLabel ? `${plAcct.name} → ${plAcct.subLabel}` : plAcct.name) : g.plRealId;
-      const mergeField = correctPlField(g.plRealId, g.plField);
+      const mergeField = correctPlField(g.plId, g.plField);
       syncPlan.push({
         type: 'merge', plRealId: g.plRealId, plField: mergeField, plLabel,
         plCategory: plAcct?.category || null,
@@ -3516,14 +3944,35 @@ function buildSyncPlan() {
     }
   }
 
-  // 3. One-to-one mappings
+  // 3. Split mappings — one Monarch account → multiple PL accounts by percentage
+  for (const [monarchId, targets] of Object.entries(S.splitMappings)) {
+    if (mergedIds.has(monarchId) || !targets?.length) continue;
+    const ma = S.monarchAccounts.find(a => a.id === monarchId);
+    if (!ma) continue;
+    for (const sp of targets) {
+      if (!sp.plId) continue;
+      const plAcct = S.plAccounts.find(p => p.id === sp.plId);
+      const plLabel = plAcct ? (plAcct.subLabel ? `${plAcct.name} → ${plAcct.subLabel}` : plAcct.name) : sp.plRealId;
+      const correctedField = correctPlField(sp.plId, sp.plField);
+      const pct = sp.percentage || 0;
+      const writeAmount = (ma.balance || 0) * pct / 100;
+      syncPlan.push({
+        type: 'single', plRealId: sp.plRealId, plField: correctedField, plLabel,
+        plCategory: plAcct?.category || null,
+        monarchNames: [`${ma.name} (${pct}%)`], writeAmount, status: 'pending',
+        isSplit: true, splitPercentage: pct,
+      });
+    }
+  }
+
+  // 3b. One-to-one mappings
   for (const [monarchId, mapping] of Object.entries(S.mappings)) {
     if (mergedIds.has(monarchId) || !mapping?.plId) continue;
     const ma     = S.monarchAccounts.find(a => a.id === monarchId);
     const plAcct = S.plAccounts.find(p => p.id === mapping.plId);
     if (!ma) continue;
     const plLabel = plAcct ? (plAcct.subLabel ? `${plAcct.name} → ${plAcct.subLabel}` : plAcct.name) : mapping.plRealId;
-    const correctedField = correctPlField(mapping.plRealId, mapping.plField);
+    const correctedField = correctPlField(mapping.plId, mapping.plField);
     syncPlan.push({
       type: 'single', plRealId: mapping.plRealId, plField: correctedField, plLabel,
       plCategory: plAcct?.category || null,
@@ -3732,7 +4181,9 @@ async function runSync() {
         // create-merge-single
         const sources = S.monarchAccounts.filter(a => item.monarchIds.includes(a.id));
         const total   = sources.reduce((s, a) => s + (a.balance || 0), 0);
-        const writeField = (pc.plCategory === 'debt') ? 'amount' : 'balance';
+        const writeField = (S.plVersionInfo?.isV5)
+          ? (pc.plCategory === 'asset' ? 'value' : 'balance')
+          : (pc.plCategory === 'debt' ? 'amount' : 'balance');
         accountSpecs.push({
           _ref:         item,
           _type:        'merge-single',
@@ -3765,7 +4216,12 @@ async function runSync() {
         if (spec._type === 'simple') {
           let plId = created.plId;
           const pending = S.pendingCreations[created.monarchId];
-          if (created.plCategory === 'asset' && pending?.writeField && pending.writeField !== 'amount') {
+          const pwf = pending?.writeField || created.writeField || '';
+          if (S.plVersionInfo?.isV5 && created.plCategory === 'asset') {
+            // v5: the only asset sub-entry is purchase price; secured-loan
+            // creations return the debt's id directly.
+            if (pwf === 'initialValue' || pwf === 'purchasePrice') plId = created.plId + '__purchasePrice';
+          } else if (created.plCategory === 'asset' && pending?.writeField && pending.writeField !== 'amount') {
             plId = created.plId + '__' + pending.writeField;
           }
           const { realId, field } = resolvePlMapping(plId);
@@ -3820,7 +4276,7 @@ async function runSync() {
       for (const upd of followUpUpdates) {
         await msg('PL_UPDATE_ACCOUNT', {
           plAccountId: upd.plId,
-          data: { [upd.writeField]: upd.balance },
+          data: { [v5WriteField(upd.plId, upd.writeField)]: upd.balance },
           key: S.plApiKey,
         });
       }
@@ -3854,7 +4310,7 @@ async function runSync() {
     try {
       const res = await msg('PL_UPDATE_ACCOUNT', {
         plAccountId: syncPlan[i].plRealId,
-        data: { [syncPlan[i].plField]: syncPlan[i].writeAmount },
+        data: { [v5WriteField(syncPlan[i].plRealId, syncPlan[i].plField)]: syncPlan[i].writeAmount },
         key: S.plApiKey,
       });
       if (res?.error) throw new Error(res.error);
@@ -3875,7 +4331,7 @@ async function runSync() {
         const bal = ma?.balance ?? fm.balance ?? 0;
         // Collected below — written in PL_SYNC_ALL
         item._fieldUpdates = item._fieldUpdates || [];
-        item._fieldUpdates.push({ plAccountId: item.plRealId, data: { [fm.writeField]: bal } });
+        item._fieldUpdates.push({ plAccountId: item.plRealId, data: { [v5WriteField(item.plRealId, fm.writeField)]: bal } });
       }
       item.status = 'done'; ok++;
     } catch (e) {
@@ -4047,6 +4503,7 @@ async function runSync() {
         S.plAccounts = extractPLAccounts(res.exported);
         S.plExpenses = extractPLExpenses(res.exported);
       }
+      migrateMappingsForV5();
 
     } catch (e) {
       for (const item of syncPlan) {

@@ -1,0 +1,5706 @@
+{
+  "accountArrays": {
+    "assets": 0,
+    "debts": 0,
+    "investmentAccounts": 0,
+    "savingsAccounts": 0
+  },
+  "apiMethods": [
+    "exportData",
+    "getAccounts",
+    "restoreCurrentFinances",
+    "restorePlans",
+    "restoreProgress",
+    "restoreSettings",
+    "updateAccount",
+    "updateAccountValues",
+    "validateApiKey",
+    "version"
+  ],
+  "export": {
+    "documents": {
+      "accountHistory": {
+        "0270e16b-1906-5cc6-9188-1c60747eb576": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 288720.865604354,
+              "2025-01-06": 288720.865604354,
+              "2025-03-20": 339579.31346885057,
+              "2025-12-21": 335241.93550680677
+            },
+            "kind": "debt",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 335241.93550680677,
+              "2026-03-13": 333806.21,
+              "2026-03-15": 333806.21,
+              "2026-03-24": 333806.21,
+              "2026-09-25": 333806.21,
+              "2026-11-17": 333806.21
+            },
+            "kind": "debt",
+            "schema": 5
+          }
+        },
+        "05374a1a-6853-4e3a-a8c2-9d8cc3ea23f9": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 34844.844036132774,
+              "2025-01-06": 35289.92088598023,
+              "2025-03-20": 35289.92088598023,
+              "2025-12-21": 36521.00345265831
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 34777.19235495596,
+              "2026-03-13": 34288.36,
+              "2026-03-15": 34288.36,
+              "2026-03-24": 34288.36,
+              "2026-09-25": 34288.36,
+              "2026-11-17": 34288.36
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "05b091ee-e992-4c85-9e6d-c3d326a1d99c": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 1082.2031532262993,
+              "2025-01-06": 1096.0262476799144,
+              "2025-03-20": 1096.0262476799144,
+              "2025-12-21": 1134.260926938614
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 1080.1020428693498,
+              "2026-03-13": 1064.92,
+              "2026-03-15": 1064.92,
+              "2026-03-24": 1064.92,
+              "2026-09-25": 1064.92,
+              "2026-11-17": 1064.92
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "137e3311-27de-4992-b5d5-1f07dc1b646c": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 10098.053564281585,
+              "2025-01-06": 9843.112998621426,
+              "2025-03-20": 9843.112998621426,
+              "2025-12-21": 11582.349876224782
+            },
+            "costBasis": {
+              "2025-01-04": 6804.166129319162,
+              "2025-01-06": 6632.384711166451,
+              "2025-03-20": 6632.384711166451,
+              "2025-12-21": 7804.299335912601
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 16066.36174234002,
+              "2026-03-13": 16770.340542090988,
+              "2026-03-15": 16770.274892159916,
+              "2026-03-24": 16402.94407598464,
+              "2026-09-25": 16403,
+              "2026-11-17": 16403
+            },
+            "costBasis": {
+              "2026-03-11": 10825.66988704585,
+              "2026-03-13": 11300.017609063016,
+              "2026-03-15": 11299.973373504692,
+              "2026-03-24": 11052.462317857722,
+              "2026-09-25": 11052.5,
+              "2026-11-17": 11052.5
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "1b62217a-de05-56d4-8812-44ec196fc42c": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 51896.13439564599,
+              "2025-01-06": 51896.13439564599,
+              "2025-03-20": 61037.68653114943,
+              "2025-12-21": 60258.06449319323
+            },
+            "kind": "debt",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 60258.06449319323,
+              "2026-03-13": 60000,
+              "2026-03-15": 60000,
+              "2026-03-24": 60000,
+              "2026-09-25": 60000,
+              "2026-11-17": 60000
+            },
+            "kind": "debt",
+            "schema": 5
+          }
+        },
+        "1b89487b-c51d-4df9-a0b4-da08e43cf6b7": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 1196.7698670342866,
+              "2025-01-06": 1166.5556099079467,
+              "2025-03-20": 1166.5556099079467,
+              "2025-12-21": 1372.6811046382354
+            },
+            "costBasis": {
+              "2025-01-04": 514.0446702539246,
+              "2025-01-06": 501.0668386178681,
+              "2025-03-20": 501.0668386178681,
+              "2025-12-21": 589.6032522494478
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 1904.1033486014142,
+              "2026-03-13": 1987.5353297460756,
+              "2026-03-15": 1987.5275492506782,
+              "2026-03-24": 1943.993372170587,
+              "2026-09-25": 1944,
+              "2026-11-17": 1944
+            },
+            "costBasis": {
+              "2026-03-11": 817.8633210299284,
+              "2026-03-13": 853.6995886512208,
+              "2026-03-15": 853.6962467203273,
+              "2026-03-24": 834.9971531699795,
+              "2026-09-25": 835,
+              "2026-11-17": 835
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "22390343-5edd-402b-8d99-dac54e73c8e6": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 17633.280731378443,
+              "2025-01-06": 17633.280731378443,
+              "2025-03-20": 17633.280731378443,
+              "2025-12-21": 22599.839963708277
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 18641.590130675322,
+              "2026-03-13": 18455.30649306302,
+              "2026-03-15": 18455.385851279658,
+              "2026-03-24": 18253.936743450497,
+              "2026-09-25": 18254,
+              "2026-11-17": 18254
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "323851be-76df-470b-b1ed-7b455bc99615": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 25.405738300236408,
+              "2025-01-06": 25.73024846185581,
+              "2025-03-20": 25.73024846185581,
+              "2025-12-21": 26.62784356897464
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 25.356412755674683,
+              "2026-03-13": 25,
+              "2026-03-15": 25,
+              "2026-03-24": 25,
+              "2026-09-25": 25,
+              "2026-11-17": 25
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "3e23a49e-1232-4f24-9e4a-4bcd84ceebb5": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 67869.87350202251,
+              "2025-01-06": 67869.87350202251,
+              "2025-03-20": 67869.87350202251,
+              "2025-12-21": 86985.98422319393
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 71750.82069634688,
+              "2026-03-13": 71033.82156766258,
+              "2026-03-15": 71034.1270146301,
+              "2026-03-24": 70258.75652777954,
+              "2026-09-25": 70259,
+              "2026-11-17": 70259
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "41c8ec5c-dfdd-4f0b-a23a-4355d0d2edfe": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 25.85287929429164,
+              "2025-01-06": 26.183100834782916,
+              "2025-03-20": 26.183100834782916,
+              "2025-12-21": 27.09649361578178
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 25.802685620136966,
+              "2026-03-13": 25.44,
+              "2026-03-15": 25.44,
+              "2026-03-24": 25.44,
+              "2026-09-25": 25.44,
+              "2026-11-17": 25.44
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "4e6bab8a-9714-45a9-b492-438fb4d2cf02": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 61852.68791662991,
+              "2025-01-06": 61852.68791662991,
+              "2025-03-20": 61852.68791662991,
+              "2025-12-21": 79274.00859407488
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 65389.55933314011,
+              "2026-03-13": 64736.127684388266,
+              "2026-03-15": 64736.40605113601,
+              "2026-03-24": 64029.77811346196,
+              "2026-09-25": 64030,
+              "2026-11-17": 64030
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "5743e63a-2895-4a29-b3a7-5122c960414f": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 50021.77920576333,
+              "2025-01-06": 48758.90407791168,
+              "2025-03-20": 48758.90407791168,
+              "2025-12-21": 57374.39839314567
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 79586.42669097701,
+              "2026-03-13": 83073.66033085783,
+              "2026-03-15": 83073.33512696224,
+              "2026-03-24": 81253.7229744593,
+              "2026-09-25": 81254,
+              "2026-11-17": 81254
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "775c2675-d8ec-4159-95da-46183a41b6a2": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 66291.74144861357,
+              "2025-01-06": 66291.74144861357,
+              "2025-03-20": 66291.74144861357,
+              "2025-12-21": 56291.72599513323
+            },
+            "costBasis": {
+              "2025-01-04": 22584.946408507825,
+              "2025-01-06": 22584.946408507825,
+              "2025-03-20": 22584.946408507825,
+              "2025-12-21": 19178.03918046084
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 71170.49308138312,
+              "2026-03-13": 66380.59619599243,
+              "2026-03-15": 66380.3892210172,
+              "2026-03-24": 64995.92970661219,
+              "2026-09-25": 64995.99999999999,
+              "2026-11-17": 64996
+            },
+            "costBasis": {
+              "2026-03-11": 24247.089260071498,
+              "2026-03-13": 22615.218349836276,
+              "2026-03-15": 22615.14783549133,
+              "2026-03-24": 22143.47605173191,
+              "2026-09-25": 22143.5,
+              "2026-11-17": 22143.5
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "8b7c494b-9d20-46a0-8905-afa933dcfee3": {
+          "2025": {
+            "kind": "real-asset",
+            "schema": 5,
+            "value": {
+              "2025-01-04": 381340.72734196496,
+              "2025-01-06": 381340.72734196496,
+              "2025-03-20": 429062.54760091397,
+              "2025-12-21": 447804.2079207921
+            }
+          },
+          "2026": {
+            "kind": "real-asset",
+            "schema": 5,
+            "value": {
+              "2026-03-11": 453444.05940594064,
+              "2026-03-13": 455700,
+              "2026-03-15": 455700,
+              "2026-03-24": 455700,
+              "2026-09-25": 455700,
+              "2026-11-17": 455700
+            }
+          }
+        },
+        "a5f0d583-2b45-4857-8b41-376b3bc4d077": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 0,
+              "2025-01-06": 0,
+              "2025-03-20": 0,
+              "2025-12-21": 0
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 0,
+              "2026-03-13": 0,
+              "2026-03-15": 0,
+              "2026-03-24": 0,
+              "2026-09-25": 0,
+              "2026-11-17": 0
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "aa1ae0b9-043e-46b4-9397-1afcc2343e89": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 120600.69419304641,
+              "2025-01-06": 122141.1395170432,
+              "2025-03-20": 122141.1395170432,
+              "2025-12-21": 126402.01128321831
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 120366.54650379889,
+              "2026-03-13": 118674.66,
+              "2026-03-15": 118674.66,
+              "2026-03-24": 118674.66,
+              "2026-09-25": 118674.66,
+              "2026-11-17": 118674.66
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "bda7e133-8649-4aa5-84ae-f5a1352c0afb": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 0,
+              "2025-01-06": 0,
+              "2025-03-20": 0,
+              "2025-12-21": 0
+            },
+            "kind": "debt",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 0,
+              "2026-03-13": 9120,
+              "2026-03-15": 9120,
+              "2026-03-24": 0,
+              "2026-09-25": 0,
+              "2026-11-17": 0
+            },
+            "kind": "debt",
+            "schema": 5
+          }
+        },
+        "bfafa556-b932-4d02-840e-77359f682620": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 6594,
+              "2025-01-06": 9862,
+              "2025-03-20": 9862,
+              "2025-12-21": 8328
+            },
+            "costBasis": {
+              "2025-01-04": 5052.053138595401,
+              "2025-01-06": 7555.86109384711,
+              "2025-03-20": 7555.86109384711,
+              "2025-12-21": 6380.573026724674
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 6351,
+              "2026-03-13": 6367.404250891991,
+              "2026-03-15": 6367,
+              "2026-03-24": 6436.083936039023,
+              "2026-09-25": 6436,
+              "2026-11-17": 6436
+            },
+            "costBasis": {
+              "2026-03-11": 4865.876476072094,
+              "2026-03-13": 4878.444742254259,
+              "2026-03-15": 4878.1350217526415,
+              "2026-03-24": 4931.064308360538,
+              "2026-09-25": 4931,
+              "2026-11-17": 4931
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "c1ac2d2d-4d15-4aef-a4f1-66d8039c30e1": {
+          "2025": {
+            "kind": "real-asset",
+            "schema": 5,
+            "value": {
+              "2025-01-04": 46025.323686214804,
+              "2025-01-06": 46025.323686214804,
+              "2025-03-20": 51785.034272658,
+              "2025-12-21": 54047.02970297029
+            }
+          },
+          "2026": {
+            "kind": "real-asset",
+            "schema": 5,
+            "value": {
+              "2026-03-11": 54727.72277227719,
+              "2026-03-13": 55000,
+              "2026-03-15": 55000,
+              "2026-03-24": 55000,
+              "2026-09-25": 55000,
+              "2026-11-17": 55000
+            }
+          }
+        },
+        "d289e09c-04c3-48fe-91d7-a777e9e07aea": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 21744.397362920805,
+              "2025-01-06": 21195.427313558946,
+              "2025-03-20": 21195.427313558946,
+              "2025-12-21": 24940.570625991313
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 34596.10821808156,
+              "2026-03-13": 36112.00379730511,
+              "2026-03-15": 36111.862431627174,
+              "2026-03-24": 35320.87957738545,
+              "2026-09-25": 35321,
+              "2026-11-17": 35321
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "d7bbf63b-e3b0-4476-b23e-acfa36d5c67c": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 5961.157849969127,
+              "2025-01-06": 5961.157849969127,
+              "2025-03-20": 5961.157849969127,
+              "2025-12-21": 7640.1672190228965
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 6302.029839837695,
+              "2026-03-13": 6239.054254886148,
+              "2026-03-15": 6239.081082954244,
+              "2026-03-24": 6170.978615308039,
+              "2026-09-25": 6171,
+              "2026-11-17": 6171
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        },
+        "d999c740-e42b-45a6-982f-8b88a9ae0b89": {
+          "2025": {
+            "kind": "real-asset",
+            "schema": 5,
+            "value": {
+              "2025-01-04": 12133.948971820259,
+              "2025-01-06": 12133.948971820259,
+              "2025-03-20": 13652.418126428027,
+              "2025-12-21": 14248.762376237624
+            }
+          },
+          "2026": {
+            "kind": "real-asset",
+            "schema": 5,
+            "value": {
+              "2026-03-11": 14428.217821782178,
+              "2026-03-13": 14500,
+              "2026-03-15": 14500,
+              "2026-03-24": 14500,
+              "2026-09-25": 14500,
+              "2026-11-17": 14500
+            }
+          }
+        },
+        "f9696d2a-2e01-45d5-a3fd-b88f2d7ba05a": {
+          "2025": {
+            "balance": {
+              "2025-01-04": 103461.25855138643,
+              "2025-01-06": 103461.25855138643,
+              "2025-03-20": 103461.25855138643,
+              "2025-12-21": 87854.27400486678
+            },
+            "costBasis": {
+              "2025-01-04": 63983.62693544026,
+              "2025-01-06": 63983.62693544026,
+              "2025-03-20": 63983.62693544026,
+              "2025-12-21": 54331.787292336354
+            },
+            "kind": "account",
+            "schema": 5
+          },
+          "2026": {
+            "balance": {
+              "2026-03-11": 111075.50691861688,
+              "2026-03-13": 103599.93380400757,
+              "2026-03-15": 103599.6107789828,
+              "2026-03-24": 101438.89029338781,
+              "2026-09-25": 101439,
+              "2026-11-17": 101439
+            },
+            "costBasis": {
+              "2026-03-11": 68692.51250037552,
+              "2026-03-13": 64069.38798023252,
+              "2026-03-15": 64069.18821161415,
+              "2026-03-24": 62732.932154054135,
+              "2026-09-25": 62733,
+              "2026-11-17": 62733
+            },
+            "kind": "account",
+            "schema": 5
+          }
+        }
+      },
+      "currentFinances": {
+        "accounts": {
+          "0270e16b-1906-5cc6-9188-1c60747eb576": {
+            "balance": 333806.21,
+            "compounding": "monthly",
+            "icon": "mdi-home",
+            "id": "0270e16b-1906-5cc6-9188-1c60747eb576",
+            "interestRate": 5.8,
+            "interestType": "compound",
+            "kind": "debt",
+            "monthlyPayment": 2053,
+            "name": "House Mortgage",
+            "order": 1,
+            "owner": "me",
+            "securedByAssetId": "8b7c494b-9d20-46a0-8905-afa933dcfee3",
+            "type": "mortgage"
+          },
+          "05374a1a-6853-4e3a-a8c2-9d8cc3ea23f9": {
+            "balance": 34288.36,
+            "icon": "mdi-piggy-bank",
+            "id": "05374a1a-6853-4e3a-a8c2-9d8cc3ea23f9",
+            "kind": "account",
+            "name": "SoFi Savings - Trey",
+            "order": 2,
+            "owner": "me",
+            "type": "savings"
+          },
+          "05b091ee-e992-4c85-9e6d-c3d326a1d99c": {
+            "balance": 1064.92,
+            "icon": "mdi-piggy-bank",
+            "id": "05b091ee-e992-4c85-9e6d-c3d326a1d99c",
+            "kind": "account",
+            "name": "SoFi Invest Account",
+            "order": 3,
+            "owner": "me",
+            "type": "savings"
+          },
+          "137e3311-27de-4992-b5d5-1f07dc1b646c": {
+            "balance": 16403,
+            "costBasis": 11052.5,
+            "icon": "mdi-finance",
+            "id": "137e3311-27de-4992-b5d5-1f07dc1b646c",
+            "kind": "account",
+            "name": "Trey Roth IRA",
+            "notes": "--- Monarch ---\nTrey Roth IRA\n--- End Monarch ---",
+            "order": 6,
+            "owner": "spouse",
+            "type": "roth-ira"
+          },
+          "1b62217a-de05-56d4-8812-44ec196fc42c": {
+            "balance": 60000,
+            "compounding": "monthly",
+            "icon": "mdi-car",
+            "id": "1b62217a-de05-56d4-8812-44ec196fc42c",
+            "interestRate": 0,
+            "interestType": "simple",
+            "kind": "debt",
+            "monthlyPayment": 4500,
+            "name": "Car Loan",
+            "order": 2,
+            "owner": "me",
+            "securedByAssetId": "c1ac2d2d-4d15-4aef-a4f1-66d8039c30e1",
+            "type": "auto-loan"
+          },
+          "1b89487b-c51d-4df9-a0b4-da08e43cf6b7": {
+            "balance": 1944,
+            "costBasis": 835,
+            "icon": "mdi-finance",
+            "id": "1b89487b-c51d-4df9-a0b4-da08e43cf6b7",
+            "kind": "account",
+            "name": "Dani Roth IRA",
+            "notes": "--- Monarch ---\nDani Roth IRA\n--- End Monarch ---",
+            "order": 7,
+            "owner": "spouse",
+            "type": "roth-ira"
+          },
+          "22390343-5edd-402b-8d99-dac54e73c8e6": {
+            "balance": 18254,
+            "icon": "mdi-finance",
+            "id": "22390343-5edd-402b-8d99-dac54e73c8e6",
+            "kind": "account",
+            "name": " ServiceNow 401k - Standard self directed",
+            "notes": "--- Monarch ---\nServiceNow 401k - Standard self directed\n--- End Monarch ---",
+            "order": 10,
+            "owner": "me",
+            "type": "401k"
+          },
+          "323851be-76df-470b-b1ed-7b455bc99615": {
+            "balance": 25,
+            "icon": "mdi-piggy-bank",
+            "id": "323851be-76df-470b-b1ed-7b455bc99615",
+            "kind": "account",
+            "name": "ServiceNow ESPP",
+            "order": 5,
+            "owner": "me",
+            "type": "savings"
+          },
+          "3e23a49e-1232-4f24-9e4a-4bcd84ceebb5": {
+            "balance": 70259,
+            "icon": "mdi-finance",
+            "id": "3e23a49e-1232-4f24-9e4a-4bcd84ceebb5",
+            "kind": "account",
+            "name": "SERVICENOW 401k - Main",
+            "notes": "--- Monarch ---\nSERVICENOW 401k - Main\n--- End Monarch ---",
+            "order": 3,
+            "owner": "me",
+            "type": "401k"
+          },
+          "41c8ec5c-dfdd-4f0b-a23a-4355d0d2edfe": {
+            "balance": 25.44,
+            "icon": "mdi-piggy-bank",
+            "id": "41c8ec5c-dfdd-4f0b-a23a-4355d0d2edfe",
+            "kind": "account",
+            "name": "ServiceNow ESPP",
+            "notes": "--- Monarch ---\nServiceNow ESPP\n--- End Monarch ---",
+            "order": 1,
+            "owner": "me",
+            "type": "savings"
+          },
+          "4e6bab8a-9714-45a9-b492-438fb4d2cf02": {
+            "balance": 64030,
+            "icon": "mdi-finance",
+            "id": "4e6bab8a-9714-45a9-b492-438fb4d2cf02",
+            "kind": "account",
+            "name": "WHEATON RETIREMENT PLAN (MATCHED)",
+            "notes": "NOTES!!!\n\n--- Monarch ---\nWHEATON RETIREMENT PLAN (MATCHED)\n--- End Monarch ---",
+            "order": 4,
+            "owner": "spouse",
+            "type": "401k"
+          },
+          "5743e63a-2895-4a29-b3a7-5122c960414f": {
+            "balance": 81254,
+            "icon": "mdi-medical-bag",
+            "id": "5743e63a-2895-4a29-b3a7-5122c960414f",
+            "kind": "account",
+            "name": "HSA Fidelity Go",
+            "notes": "--- Monarch ---\nHSA Fidelity Go\n--- End Monarch ---",
+            "order": 8,
+            "owner": "me",
+            "type": "hsa"
+          },
+          "775c2675-d8ec-4159-95da-46183a41b6a2": {
+            "balance": 64996,
+            "costBasis": 22143.5,
+            "icon": "mdi-finance",
+            "id": "775c2675-d8ec-4159-95da-46183a41b6a2",
+            "kind": "account",
+            "name": "Vested ServiceNow Stock",
+            "notes": "--- Monarch ---\nVested ServiceNow Stock\n--- End Monarch ---",
+            "order": 1,
+            "owner": "me",
+            "type": "taxable"
+          },
+          "8b7c494b-9d20-46a0-8905-afa933dcfee3": {
+            "icon": "mdi-home",
+            "id": "8b7c494b-9d20-46a0-8905-afa933dcfee3",
+            "kind": "real-asset",
+            "name": "House",
+            "order": 1,
+            "owner": "me",
+            "purchasePrice": 380000,
+            "subtype": "",
+            "type": "real-estate",
+            "value": 455700
+          },
+          "a5f0d583-2b45-4857-8b41-376b3bc4d077": {
+            "balance": 0,
+            "icon": "mdi-piggy-bank",
+            "id": "a5f0d583-2b45-4857-8b41-376b3bc4d077",
+            "kind": "account",
+            "name": "SoFi Checking - Trey",
+            "order": 4,
+            "owner": "me",
+            "type": "savings"
+          },
+          "aa1ae0b9-043e-46b4-9397-1afcc2343e89": {
+            "balance": 118674.66,
+            "icon": "mdi-piggy-bank",
+            "id": "aa1ae0b9-043e-46b4-9397-1afcc2343e89",
+            "kind": "account",
+            "name": "Robinhood individual",
+            "notes": "--- Monarch ---\nRobinhood individual\n--- End Monarch ---",
+            "order": 0,
+            "owner": "joint",
+            "type": "savings"
+          },
+          "bda7e133-8649-4aa5-84ae-f5a1352c0afb": {
+            "balance": 0,
+            "compounding": "daily",
+            "icon": "mdi-credit-card",
+            "id": "bda7e133-8649-4aa5-84ae-f5a1352c0afb",
+            "interestRate": 0,
+            "interestType": "compound",
+            "kind": "debt",
+            "monthlyPayment": 240,
+            "name": "Credit Card Debt",
+            "notes": "--- Monarch ---\nCREDIT CARD (...5259)\n--- End Monarch ---",
+            "order": 0,
+            "owner": "me",
+            "type": "credit-card"
+          },
+          "bfafa556-b932-4d02-840e-77359f682620": {
+            "balance": 6436,
+            "costBasis": 4931,
+            "icon": "mdi-currency-btc",
+            "id": "bfafa556-b932-4d02-840e-77359f682620",
+            "kind": "account",
+            "name": "Coinbase",
+            "notes": "--- Monarch ---\nCoinbase\n--- End Monarch ---",
+            "order": 0,
+            "owner": "me",
+            "type": "crypto"
+          },
+          "c1ac2d2d-4d15-4aef-a4f1-66d8039c30e1": {
+            "icon": "mdi-car",
+            "id": "c1ac2d2d-4d15-4aef-a4f1-66d8039c30e1",
+            "kind": "real-asset",
+            "name": "Car",
+            "order": 2,
+            "owner": "me",
+            "purchasePrice": 64000,
+            "subtype": "",
+            "type": "car",
+            "value": 55000
+          },
+          "d289e09c-04c3-48fe-91d7-a777e9e07aea": {
+            "balance": 35321,
+            "icon": "mdi-finance",
+            "id": "d289e09c-04c3-48fe-91d7-a777e9e07aea",
+            "kind": "account",
+            "name": "ServiceNow 401k - Roth",
+            "notes": "--- Monarch ---\nServiceNow 401k - Roth\n--- End Monarch ---",
+            "order": 9,
+            "owner": "me",
+            "type": "roth-401k"
+          },
+          "d7bbf63b-e3b0-4476-b23e-acfa36d5c67c": {
+            "balance": 6171,
+            "icon": "mdi-finance",
+            "id": "d7bbf63b-e3b0-4476-b23e-acfa36d5c67c",
+            "kind": "account",
+            "name": "WHEATON RETIREMENT PLAN (UNMATCHED) ",
+            "notes": "--- Monarch ---\nWHEATON RETIREMENT PLAN (UNMATCHED)\n--- End Monarch ---",
+            "order": 5,
+            "owner": "spouse",
+            "type": "401k"
+          },
+          "d999c740-e42b-45a6-982f-8b88a9ae0b89": {
+            "icon": "mdi-car",
+            "id": "d999c740-e42b-45a6-982f-8b88a9ae0b89",
+            "kind": "real-asset",
+            "name": "Volt",
+            "order": 0,
+            "owner": "me",
+            "purchasePrice": 32000,
+            "subtype": "",
+            "type": "car",
+            "value": 14500
+          },
+          "f9696d2a-2e01-45d5-a3fd-b88f2d7ba05a": {
+            "balance": 101439,
+            "costBasis": 62733,
+            "icon": "mdi-finance",
+            "id": "f9696d2a-2e01-45d5-a3fd-b88f2d7ba05a",
+            "kind": "account",
+            "name": "ServiceNow RSU",
+            "notes": "--- Monarch ---\nServiceNow RSU\n--- End Monarch ---",
+            "order": 2,
+            "owner": "me",
+            "type": "taxable"
+          }
+        },
+        "household": {
+          "partnerStatus": "couple",
+          "people": {
+            "me": {
+              "birthMonth": 8,
+              "birthYear": 1991,
+              "character": {
+                "brows": "soft",
+                "eyes": "round",
+                "facialHair": "none",
+                "glasses": "none",
+                "hair": "sidePart",
+                "hairColor": "h2",
+                "mouth": "smile",
+                "nose": "small",
+                "outfit": "collar",
+                "skin": "s2"
+              },
+              "color": "ink",
+              "icon": "mdi-face-shimmer",
+              "id": "me",
+              "lifeExpectancy": 100,
+              "name": "You"
+            },
+            "spouse": {
+              "birthMonth": 4,
+              "birthYear": 1991,
+              "character": {
+                "brows": "soft",
+                "eyes": "round",
+                "facialHair": "none",
+                "glasses": "none",
+                "hair": "bob",
+                "hairColor": "h2",
+                "mouth": "smile",
+                "nose": "small",
+                "outfit": "collar",
+                "skin": "s3"
+              },
+              "color": "blue-grey-lighten-1",
+              "icon": "mdi-face-shimmer-outline",
+              "id": "spouse",
+              "lifeExpectancy": 100,
+              "name": "Partner"
+            }
+          }
+        },
+        "lastUpdated": 1794903495032,
+        "location": {
+          "country": "US",
+          "state": "IL"
+        },
+        "schema": 5
+      },
+      "plans": [
+        {
+          "accounts": {
+            "events": [
+              {
+                "accountId": "aa1ae0b9-043e-46b4-9397-1afcc2343e89",
+                "balance": 118674.66,
+                "dividendRate": 3,
+                "dividendType": "fixed",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "423131b7-c869-4eb1-ba75-1deebe6c3dc7",
+                "investmentGrowthCustom": {
+                  "data": [
+                    {
+                      "x": 1,
+                      "y": 5
+                    },
+                    {
+                      "x": 10,
+                      "y": 6.25
+                    },
+                    {
+                      "x": 20,
+                      "y": 5
+                    }
+                  ],
+                  "type": "%"
+                },
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "Robinhood individual",
+                "notes": "--- Monarch ---\nRobinhood individual\n--- End Monarch ---",
+                "owner": "joint",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "_rothConversions": {
+                  "amount": 1000,
+                  "amountType": "$",
+                  "data": [
+                    {
+                      "x": 1,
+                      "y": 1000
+                    },
+                    {
+                      "x": 3,
+                      "y": 1000
+                    },
+                    {
+                      "x": 5,
+                      "y": 1000
+                    }
+                  ],
+                  "start": {
+                    "modifier": "include",
+                    "type": "milestone",
+                    "value": "retirement"
+                  },
+                  "type": "$"
+                },
+                "accountId": "3e23a49e-1232-4f24-9e4a-4bcd84ceebb5",
+                "balance": 70259,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "f3659788-5476-4eb9-86e4-47952b171453",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "SERVICENOW 401k - Main",
+                "notes": "--- Monarch ---\nSERVICENOW 401k - Main\n--- End Monarch ---",
+                "owner": "me",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "775c2675-d8ec-4159-95da-46183a41b6a2",
+                "balance": 64996,
+                "costBasis": 22143.5,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "dd2e10b6-d81e-417d-8c69-d77d7e55f4fa",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "Vested ServiceNow Stock",
+                "notes": "--- Monarch ---\nVested ServiceNow Stock\n--- End Monarch ---",
+                "owner": "me",
+                "type": "taxable",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "4e6bab8a-9714-45a9-b492-438fb4d2cf02",
+                "balance": 64030,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "a9dc9d38-8123-467b-8bda-6bd4bf4d4571",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "kind": "account",
+                "liquidity": true,
+                "name": "WHEATON RETIREMENT PLAN (MATCHED)",
+                "notes": "NOTES!!!\n\n--- Monarch ---\nWHEATON RETIREMENT PLAN (MATCHED)\n--- End Monarch ---",
+                "owner": "spouse",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "bfafa556-b932-4d02-840e-77359f682620",
+                "balance": 6436,
+                "costBasis": 4931,
+                "dividendRate": 0,
+                "dividendType": "none",
+                "hidden": false,
+                "icon": "mdi-currency-btc",
+                "id": "675f77ed-4ac6-4fcf-985f-01b336da5276",
+                "investmentGrowthCustom": {
+                  "data": [
+                    {
+                      "x": 1,
+                      "y": 4.5
+                    },
+                    {
+                      "x": 2,
+                      "y": 0
+                    },
+                    {
+                      "x": 6,
+                      "y": 8.7
+                    },
+                    {
+                      "x": 9,
+                      "y": 3
+                    },
+                    {
+                      "x": 10,
+                      "y": 10
+                    },
+                    {
+                      "x": 12,
+                      "y": 4
+                    },
+                    {
+                      "x": 15,
+                      "y": 10
+                    },
+                    {
+                      "x": 18,
+                      "y": 6
+                    },
+                    {
+                      "x": 19,
+                      "y": 2
+                    },
+                    {
+                      "x": 20,
+                      "y": 10
+                    }
+                  ],
+                  "type": "%"
+                },
+                "investmentGrowthRate": 15,
+                "investmentGrowthType": "fixed",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "monteCarloTreatment": "auto",
+                "name": "Coinbase",
+                "notes": "--- Monarch ---\nCoinbase\n--- End Monarch ---",
+                "owner": "me",
+                "type": "crypto",
+                "withdraw": "after",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "137e3311-27de-4992-b5d5-1f07dc1b646c",
+                "balance": 16403,
+                "costBasis": 11052.5,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "7bd140c5-3aac-480d-b251-80da338f07c3",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "Trey Roth IRA",
+                "noEarlyWithdrawals": false,
+                "notes": "--- Monarch ---\nTrey Roth IRA\n--- End Monarch ---",
+                "owner": "spouse",
+                "type": "roth-ira",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "withdrawContribsFree": true,
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "1b89487b-c51d-4df9-a0b4-da08e43cf6b7",
+                "balance": 1944,
+                "costBasis": 835,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "9660d88f-45e0-4f2e-bfa4-cac6a66a09a7",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "Dani Roth IRA",
+                "noEarlyWithdrawals": false,
+                "notes": "--- Monarch ---\nDani Roth IRA\n--- End Monarch ---",
+                "owner": "spouse",
+                "type": "roth-ira",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "withdrawContribsFree": true,
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "41c8ec5c-dfdd-4f0b-a23a-4355d0d2edfe",
+                "balance": 25.44,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "b8773297-9c0b-42a8-b195-acd5ee32f681",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow ESPP",
+                "notes": "--- Monarch ---\nServiceNow ESPP\n--- End Monarch ---",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "f9696d2a-2e01-45d5-a3fd-b88f2d7ba05a",
+                "balance": 101439,
+                "costBasis": 62733,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "a8bad78b-fbf9-44ee-9e5b-5b1ff283a3f8",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow RSU",
+                "notes": "--- Monarch ---\nServiceNow RSU\n--- End Monarch ---",
+                "owner": "me",
+                "type": "taxable",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "d7bbf63b-e3b0-4476-b23e-acfa36d5c67c",
+                "balance": 6171,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "774364fd-5a96-426e-9ae5-16ed7ad9964e",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "WHEATON RETIREMENT PLAN (UNMATCHED) ",
+                "notes": "--- Monarch ---\nWHEATON RETIREMENT PLAN (UNMATCHED)\n--- End Monarch ---",
+                "owner": "spouse",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 65,
+                "EWPenaltyRate": 20,
+                "accountId": "5743e63a-2895-4a29-b3a7-5122c960414f",
+                "balance": 81254,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-medical-bag",
+                "id": "88d17193-8f54-40ed-8210-81c5edbc1dca",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "HSA Fidelity Go",
+                "notes": "--- Monarch ---\nHSA Fidelity Go\n--- End Monarch ---",
+                "owner": "me",
+                "type": "hsa",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "05374a1a-6853-4e3a-a8c2-9d8cc3ea23f9",
+                "balance": 34288.36,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "2c28ef66-1f63-4716-a0a9-a887bd78f242",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "SoFi Savings - Trey",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "05b091ee-e992-4c85-9e6d-c3d326a1d99c",
+                "balance": 1064.92,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "e47587ce-aa9a-407b-bc88-dba3b839f0c4",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "SoFi Invest Account",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "a5f0d583-2b45-4857-8b41-376b3bc4d077",
+                "balance": 0,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "b8e98b15-0f52-480f-bfb2-02f72e11e878",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "SoFi Checking - Trey",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "323851be-76df-470b-b1ed-7b455bc99615",
+                "balance": 25,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "b554a3a5-2bb5-4bc2-a751-39d1aa882b77",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow ESPP",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "d289e09c-04c3-48fe-91d7-a777e9e07aea",
+                "balance": 35321,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "719cde36-3c3d-44cb-8b3c-79cf62e0f66b",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow 401k - Roth",
+                "notes": "--- Monarch ---\nServiceNow 401k - Roth\n--- End Monarch ---",
+                "owner": "me",
+                "rmdType": "none",
+                "type": "roth-401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "22390343-5edd-402b-8d99-dac54e73c8e6",
+                "balance": 18254,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "735625f4-2b57-4a37-9fe7-05dd6330f54a",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "kind": "account",
+                "liquidity": true,
+                "name": " ServiceNow 401k - Standard self directed",
+                "notes": "--- Monarch ---\nServiceNow 401k - Standard self directed\n--- End Monarch ---",
+                "owner": "me",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              }
+            ]
+          },
+          "assets": {
+            "events": [
+              {
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "d999c740-e42b-45a6-982f-8b88a9ae0b89",
+                "brokersFee": 0,
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "hidden": false,
+                "icon": "mdi-car",
+                "id": "ebe62340-2d79-4bb1-aa21-0bffbf84966f",
+                "insuranceRate": 4,
+                "insuranceRateType": "%",
+                "kind": "real-asset",
+                "loans": [],
+                "maintenanceRate": 5,
+                "maintenanceRateType": "%",
+                "name": "Volt",
+                "owner": "me",
+                "purchasePrice": 32000,
+                "repeat": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "subtype": "",
+                "taxRate": 1,
+                "taxRateType": "%",
+                "type": "car",
+                "value": 14500,
+                "yearlyChange": {
+                  "amount": 8,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "depreciate"
+                }
+              },
+              {
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "8b7c494b-9d20-46a0-8905-afa933dcfee3",
+                "brokersFee": 5.5,
+                "cancelRent": true,
+                "classification": "residential",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "estimateQBI": false,
+                "estimateRentalDeductions": true,
+                "generateIncome": false,
+                "hidden": false,
+                "icon": "mdi-home",
+                "id": "df7f579f-3437-40ad-8f73-22acdd0fb0fa",
+                "improvementRate": 1,
+                "improvementRateType": "%",
+                "incomeRate": 12,
+                "incomeRateType": "%",
+                "insuranceRate": 0.5,
+                "insuranceRateType": "%",
+                "isPassiveIncome": false,
+                "kind": "real-asset",
+                "loans": [
+                  {
+                    "balance": 333806.21,
+                    "compounding": "monthly",
+                    "hidden": false,
+                    "icon": "mdi-home",
+                    "id": "0270e16b-1906-5cc6-9188-1c60747eb576",
+                    "interestRate": 5.8,
+                    "interestType": "compound",
+                    "monthlyPayment": 2053,
+                    "name": "House Mortgage",
+                    "owner": "me",
+                    "type": "mortgage"
+                  }
+                ],
+                "maintenanceRate": 2,
+                "maintenanceRateType": "%",
+                "managementRate": 0,
+                "managementRateType": "%",
+                "monthlyHOA": 0,
+                "monthlyHOAType": "today$",
+                "name": "House",
+                "owner": "me",
+                "percentRented": 50,
+                "purchasePrice": 380000,
+                "repeat": false,
+                "selfEmployment": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "subtype": "",
+                "taxRate": 2.12,
+                "taxRateType": "%",
+                "type": "real-estate",
+                "value": 455700,
+                "yearlyChange": {
+                  "amount": 3,
+                  "amountType": "today$",
+                  "limit": 550000,
+                  "limitEnabled": true,
+                  "limitType": "today$",
+                  "type": "appreciate"
+                }
+              },
+              {
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "c1ac2d2d-4d15-4aef-a4f1-66d8039c30e1",
+                "brokersFee": 0,
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "hidden": false,
+                "icon": "mdi-car",
+                "id": "7ecaaa38-7218-411a-b212-649081c47d0d",
+                "insuranceRate": 4,
+                "insuranceRateType": "%",
+                "kind": "real-asset",
+                "loans": [
+                  {
+                    "balance": 60000,
+                    "compounding": "monthly",
+                    "hidden": false,
+                    "icon": "mdi-car",
+                    "id": "1b62217a-de05-56d4-8812-44ec196fc42c",
+                    "interestRate": 0,
+                    "interestType": "simple",
+                    "monthlyPayment": 4500,
+                    "name": "Car Loan",
+                    "owner": "me",
+                    "type": "auto-loan"
+                  }
+                ],
+                "maintenanceRate": 5,
+                "maintenanceRateType": "%",
+                "name": "Car",
+                "owner": "me",
+                "purchasePrice": 64000,
+                "repeat": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "subtype": "",
+                "taxRate": 1,
+                "taxRateType": "%",
+                "type": "car",
+                "value": 55000,
+                "yearlyChange": {
+                  "amount": 8,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "depreciate"
+                }
+              }
+            ]
+          },
+          "expenses": {
+            "events": [
+              {
+                "amount": 6155,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "monthly",
+                "icon": "mdi-home-city",
+                "id": "f284e584-3b3f-426e-b8b7-7fc85d9f445d",
+                "kind": "expense",
+                "name": "Living Expenses",
+                "owner": "me",
+                "spendingType": "essential",
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "type": "living-expenses",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 610,
+                "amountType": "today$",
+                "end": {
+                  "type": "date",
+                  "value": "2025-12-01"
+                },
+                "frequency": "monthly",
+                "icon": "mdi-home-city",
+                "id": "ab0cfa8e-0fef-4d1a-b15f-8faa94dcefd0",
+                "kind": "expense",
+                "name": "Kia Lease",
+                "owner": "me",
+                "spendingType": "essential",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "living-expenses",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 10000,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "healthcareType": "standard",
+                "icon": "mdi-heart-plus",
+                "id": "deccc0e8-9e0b-4f0d-bc45-9873053b95ab",
+                "itemized": false,
+                "kind": "expense",
+                "name": "Health Care",
+                "owner": "joint",
+                "spendingType": "essential",
+                "start": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "taxDeductible": false,
+                "type": "health-care",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 12480,
+                "amountType": "today$",
+                "compounding": "daily",
+                "downPayment": 0,
+                "downPaymentType": "today$",
+                "effectiveDate": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "end": {
+                  "modifier": "exclude",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "forgiveAt": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "frequency": "monthly",
+                "hasForgiveness": false,
+                "icon": "mdi-weight-pound",
+                "id": "a049a51e-6888-4a85-94dd-3824c964d280",
+                "interestRate": 0,
+                "interestType": "compound",
+                "kind": "expense",
+                "monthlyPayment": 240,
+                "monthlyPaymentType": "today$",
+                "name": "HVAC Payment",
+                "owner": "me",
+                "paymentMethod": "financed",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "debt",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 15000,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "once",
+                "icon": "mdi-diamond-stone",
+                "id": "9de51d8a-4af4-45e6-b3a2-b775a3982690",
+                "kind": "expense",
+                "name": "Jane's Wedding",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "type": "date",
+                  "value": "2064-01-01"
+                },
+                "switchToMarried": false,
+                "type": "wedding",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 45000,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "once",
+                "fundWithAccounts": [
+                  "423131b7-c869-4eb1-ba75-1deebe6c3dc7"
+                ],
+                "icon": "mdi-currency-usd-circle",
+                "id": "4960bcd7-43a2-4db7-9cb9-994cb6d9b53d",
+                "itemized": false,
+                "kind": "expense",
+                "name": "Purchase Car",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2026-01-01"
+                },
+                "taxDeductible": false,
+                "type": "other",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 12000,
+                "amountType": "today$",
+                "donationType": "custom",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "icon": "mdi-charity",
+                "id": "1e6b1593-72b4-42f4-96c5-29cabab36f57",
+                "itemized": true,
+                "kind": "expense",
+                "name": "Tithe",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxDeductible": [
+                  "federal",
+                  "state"
+                ],
+                "type": "charity",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 1200,
+                "amountType": "today$",
+                "donationType": "custom",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "icon": "mdi-charity",
+                "id": "32afbc35-7b0e-43bd-938d-02ed98055f59",
+                "itemized": true,
+                "kind": "expense",
+                "name": "Charity - Navs",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxDeductible": [
+                  "federal",
+                  "state"
+                ],
+                "type": "charity",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 4000,
+                "amountType": "today$",
+                "end": {
+                  "type": "date",
+                  "value": "2029-12-01"
+                },
+                "frequency": "monthly",
+                "icon": "mdi-human-child",
+                "id": "d5149a1a-d6eb-4610-b2fa-3e8737b5c372",
+                "kind": "expense",
+                "name": "Nanny",
+                "owner": "me",
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2026-05-01"
+                },
+                "type": "dependent-support",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 0,
+                "amountType": "today$",
+                "compounding": "daily",
+                "debtId": "bda7e133-8649-4aa5-84ae-f5a1352c0afb",
+                "downPayment": 0,
+                "downPaymentType": "today$",
+                "effectiveDate": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "end": {
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "forgiveAt": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "frequency": "monthly",
+                "hasForgiveness": false,
+                "hidden": false,
+                "icon": "mdi-credit-card",
+                "id": "770f0799-18df-478e-8f48-becba5350c4c",
+                "interestRate": 0,
+                "interestType": "compound",
+                "kind": "expense",
+                "monthlyPayment": 240,
+                "monthlyPaymentType": "today$",
+                "name": "Credit Card Debt",
+                "notes": "--- Monarch ---\nCREDIT CARD (...5259)\n--- End Monarch ---",
+                "owner": "me",
+                "paymentMethod": "financed",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "subtype": "credit-card",
+                "type": "debt",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 77,
+                "amountType": "today$",
+                "donationType": "custom",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "once",
+                "icon": "mdi-charity",
+                "id": "a534989c-406e-476e-9995-44adba037b5c",
+                "itemized": true,
+                "kind": "expense",
+                "name": "Charity - Navs",
+                "notes": "--- Monarch ---\nGarbage\n--- End Monarch ---",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "lifeExpectancy"
+                },
+                "taxDeductible": [
+                  "federal",
+                  "state"
+                ],
+                "type": "charity",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "_meta": {
+                  "deletion": "locked"
+                },
+                "amount": 0,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "generated": true,
+                "healthcareInflationModifier": 2,
+                "icon": "mdi-hospital-box",
+                "id": "07d42876-565f-4f8f-8dfb-849522059584",
+                "kind": "expense",
+                "name": "Medicare",
+                "owner": "me",
+                "partAPremium": 0,
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2056-08-01"
+                },
+                "supplementalPremium": 0,
+                "supplementalType": "none",
+                "type": "medicare",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "_meta": {
+                  "deletion": "locked"
+                },
+                "amount": 0,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "generated": true,
+                "healthcareInflationModifier": 2,
+                "icon": "mdi-hospital-box",
+                "id": "2042ace0-7113-480e-9713-5dacb1399d9b",
+                "kind": "expense",
+                "name": "Medicare",
+                "owner": "spouse",
+                "partAPremium": 0,
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2056-04-01"
+                },
+                "supplementalPremium": 0,
+                "supplementalType": "none",
+                "type": "medicare",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              }
+            ]
+          },
+          "icon": "mdi-chart-areaspline",
+          "id": "163a616f-a80b-4a4f-a3af-322e51e90038",
+          "income": {
+            "events": [
+              {
+                "amount": 189500,
+                "amountType": "today$",
+                "contribsReduceTaxableIncome": true,
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goPartTime": false,
+                "hasPension": false,
+                "icon": "mdi-office-building",
+                "id": "aefd47bb-bcbe-4f77-9d73-8dc23be0e2ee",
+                "kind": "income",
+                "name": "ServiceNow Base",
+                "owner": "me",
+                "partTimeEnd": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "partTimeRate": 50,
+                "partTimeStart": {
+                  "type": "date",
+                  "value": "2036-01-01"
+                },
+                "pensionContribution": 0,
+                "pensionContributionType": "%",
+                "pensionPayoutAmount": 0,
+                "pensionPayoutRate": 25,
+                "pensionPayoutType": "fap",
+                "pensionPayoutsAreTaxFree": false,
+                "pensionPayoutsEnd": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "pensionPayoutsStart": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "preventOverflow": false,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxCharacter": "wage",
+                "taxExempt": false,
+                "type": "salary",
+                "withholdingMode": "fixed",
+                "withholdingRate": 25,
+                "yearlyChange": {
+                  "amount": 1,
+                  "amountType": "today$",
+                  "limit": 185000,
+                  "limitEnabled": true,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 80000,
+                "amountType": "today$",
+                "contribsReduceTaxableIncome": true,
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goPartTime": false,
+                "hasPension": false,
+                "icon": "mdi-office-building",
+                "id": "7fefd1d3-938f-4618-8e18-59414f0bf9a3",
+                "kind": "income",
+                "name": "Wheaton",
+                "owner": "spouse",
+                "partTimeEnd": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "partTimeRate": 50,
+                "partTimeStart": {
+                  "type": "date",
+                  "value": "2036-01-01"
+                },
+                "pensionContribution": 0,
+                "pensionContributionType": "%",
+                "pensionPayoutAmount": 0,
+                "pensionPayoutRate": 25,
+                "pensionPayoutType": "fap",
+                "pensionPayoutsAreTaxFree": false,
+                "pensionPayoutsEnd": {
+                  "modifier": "exclude",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "pensionPayoutsStart": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "preventOverflow": false,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxCharacter": "wage",
+                "taxExempt": false,
+                "type": "salary",
+                "withholdingMode": "fixed",
+                "withholdingRate": 25,
+                "yearlyChange": {
+                  "amount": 2,
+                  "amountType": "today$",
+                  "limit": 95000,
+                  "limitEnabled": true,
+                  "limitType": "today$",
+                  "type": "increase"
+                }
+              },
+              {
+                "amount": 7605,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "estimateIncome": false,
+                "expectedPercent": 100,
+                "frequency": "yearly",
+                "icon": "mdi-account-supervisor-circle-outline",
+                "id": "cc3326e1-98fc-4b74-acfd-b32d039926a5",
+                "kind": "income",
+                "name": "Social Security",
+                "owner": "me",
+                "primaryInsuranceAmount": 0,
+                "start": {
+                  "type": "date",
+                  "value": "2053-01-01"
+                },
+                "taxExempt": false,
+                "type": "social-security",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 4344,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "estimateIncome": false,
+                "expectedPercent": 100,
+                "frequency": "yearly",
+                "icon": "mdi-account-supervisor-circle-outline",
+                "id": "a9272979-e57f-4d79-a9f0-db10aceed4de",
+                "kind": "income",
+                "name": "Social Security",
+                "owner": "spouse",
+                "primaryInsuranceAmount": 0,
+                "start": {
+                  "type": "date",
+                  "value": "2053-01-01"
+                },
+                "taxExempt": false,
+                "type": "social-security",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              }
+            ]
+          },
+          "lastUpdated": 1795466567077,
+          "meta": {
+            "hasAddedPriorities": false,
+            "index": 0
+          },
+          "milestones": [
+            {
+              "color": "teal-lighten-1",
+              "criteria": [
+                {
+                  "type": "year",
+                  "value": "2053-01-01"
+                }
+              ],
+              "icon": "mdi-palm-tree",
+              "id": "retirement",
+              "name": "Your Retirement"
+            },
+            {
+              "color": "light-blue-lighten-1",
+              "criteria": [
+                {
+                  "type": "year",
+                  "value": "2056-01-01"
+                }
+              ],
+              "icon": "mdi-palm-tree",
+              "id": "spouseRetirement",
+              "name": "Partner's Retirement",
+              "schema": 0.2
+            },
+            {
+              "color": "blue-grey-lighten-1",
+              "criteria": [
+                {
+                  "precision": "yearly",
+                  "type": "age",
+                  "years": 100
+                }
+              ],
+              "icon": "mdi-heart-pulse",
+              "id": "lifeExpectancy",
+              "name": "Your Life Expectancy"
+            },
+            {
+              "color": "blue-grey-lighten-1",
+              "criteria": [
+                {
+                  "precision": "yearly",
+                  "type": "age",
+                  "years": 100
+                }
+              ],
+              "icon": "mdi-heart-pulse",
+              "id": "spouseLifeExpectancy",
+              "name": "Partner's Life Expectancy"
+            },
+            {
+              "color": "blue-lighten-1",
+              "criteria": [
+                {
+                  "fixedRange": true,
+                  "measurement": "avg",
+                  "operator": ">=",
+                  "range": 3,
+                  "type": "netWorth",
+                  "value": 25,
+                  "valueType": "expenses"
+                }
+              ],
+              "icon": "mdi-flag-variant",
+              "id": "fi",
+              "name": "Financial Independence"
+            },
+            {
+              "color": "orange-lighten-1",
+              "criteria": [
+                {
+                  "operator": "==",
+                  "removable": true,
+                  "type": "totalDebt",
+                  "value": 0,
+                  "valueType": "$"
+                }
+              ],
+              "icon": "mdi-weight-pound",
+              "id": "0d372c77-42e2-4b89-b321-0d7a5978dd43",
+              "name": "Debt Free",
+              "removable": true
+            }
+          ],
+          "montecarlo": {
+            "blockSize": 5,
+            "bondReturn": "backtest",
+            "bondReturnMean": 3,
+            "bondReturnStdDev": 2,
+            "cryptoReturn": "custom",
+            "cryptoReturnMean": 12,
+            "cryptoReturnStdDev": 50,
+            "dividendRate": "backtest",
+            "dividendRateMean": 2.5,
+            "dividendRateStdDev": 5,
+            "inflation": "backtest",
+            "inflationMean": 3,
+            "inflationStdDev": 8,
+            "investmentReturn": "backtest",
+            "investmentReturnMean": 8,
+            "investmentReturnStdDev": 12,
+            "iterations": 2,
+            "metric": "netWorth",
+            "metrics": [
+              "netWorth",
+              "expenses",
+              "wr"
+            ],
+            "sampling": "backtest-random-restart",
+            "splitPoint": "retirement",
+            "splitPointModifier": "include",
+            "statsMetric": "expenses",
+            "trialMetric": "netWorth",
+            "trials": 100
+          },
+          "name": "Nanny - No Commission",
+          "priorities": {
+            "events": [
+              {
+                "accountId": "88d17193-8f54-40ed-8210-81c5edbc1dca",
+                "amount": 0,
+                "amountType": "today$",
+                "contributionsAreFixed": true,
+                "desiredContribution": "max",
+                "employerMatch": 2000,
+                "employerMatchType": "today$",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "monthly",
+                "goalIntent": "invest",
+                "icon": "mdi-medical-bag",
+                "id": "33a96742-751a-4986-8c60-3eeb61cbb0d7",
+                "kind": "priority",
+                "name": "HSA (invested)",
+                "owner": "me",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "hsa",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "family"
+              },
+              {
+                "accountId": "f3659788-5476-4eb9-86e4-47952b171453",
+                "catchUpContributionsAreRoth": false,
+                "contribution": 6,
+                "contributionLimit": 0,
+                "contributionType": "%",
+                "contributionsAreFixed": false,
+                "employerMatch": 3,
+                "employerMatchIsRoth": false,
+                "employerMatchLimit": 0,
+                "employerMatchType": "%",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "goalIntent": "invest",
+                "icon": "mdi-finance",
+                "id": "fc800451-e08d-4efd-a879-6225e2062868",
+                "incomeStreamId": "aefd47bb-bcbe-4f77-9d73-8dc23be0e2ee",
+                "kind": "priority",
+                "name": "401k",
+                "owner": "me",
+                "reduceEmployerMatch": true,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "401k",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "us"
+              },
+              {
+                "accountId": "a9dc9d38-8123-467b-8bda-6bd4bf4d4571",
+                "catchUpContributionsAreRoth": false,
+                "contribution": 4,
+                "contributionLimit": 0,
+                "contributionType": "%",
+                "contributionsAreFixed": false,
+                "employerMatch": 6,
+                "employerMatchIsRoth": false,
+                "employerMatchLimit": 0,
+                "employerMatchType": "%",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "spouseRetirement"
+                },
+                "goalIntent": "invest",
+                "icon": "mdi-finance",
+                "id": "0506e4e2-d6ba-4465-88a6-8a253b657410",
+                "incomeStreamId": "7fefd1d3-938f-4618-8e18-59414f0bf9a3",
+                "kind": "priority",
+                "name": "403b (matched)",
+                "owner": "spouse",
+                "reduceEmployerMatch": true,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "401k",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "us"
+              },
+              {
+                "accountId": "774364fd-5a96-426e-9ae5-16ed7ad9964e",
+                "catchUpContributionsAreRoth": false,
+                "contribution": 1,
+                "contributionLimit": 0,
+                "contributionType": "%",
+                "contributionsAreFixed": false,
+                "employerMatch": 0,
+                "employerMatchIsRoth": false,
+                "employerMatchLimit": 0,
+                "employerMatchType": "%",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "spouseRetirement"
+                },
+                "goalIntent": "invest",
+                "icon": "mdi-finance",
+                "id": "be83bbe3-6334-4463-940d-1b6123bd2f0d",
+                "incomeStreamId": "7fefd1d3-938f-4618-8e18-59414f0bf9a3",
+                "kind": "priority",
+                "name": "403b (unmatched)",
+                "owner": "spouse",
+                "reduceEmployerMatch": true,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "401k",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "us"
+              },
+              {
+                "accountId": "b8773297-9c0b-42a8-b195-acd5ee32f681",
+                "amount": 5000,
+                "amountType": "today$",
+                "contribution": 25000,
+                "contributionType": "today$",
+                "contributionsAreFixed": false,
+                "desiredContribution": "amount",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goalIntent": "maintain",
+                "icon": "mdi-piggy-bank",
+                "id": "10595c48-2523-4747-9b0b-b824447f0a54",
+                "kind": "priority",
+                "mode": "unbounded",
+                "name": "ServiceNow ESPP",
+                "owner": "me",
+                "showChartIcon": true,
+                "start": {
+                  "type": "date",
+                  "value": "2027-01-01"
+                },
+                "tapFund": false,
+                "tapRate": 25,
+                "type": "savings"
+              },
+              {
+                "amount": 446600,
+                "amountType": "today$",
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "df7f579f-3437-40ad-8f73-22acdd0fb0fa",
+                "balance": 335500,
+                "balanceType": "today$",
+                "brokersFee": 5.5,
+                "cancelRent": true,
+                "classification": "residential",
+                "compounding": "monthly",
+                "contributionsAreFixed": false,
+                "desiredContribution": "max",
+                "downPayment": 0,
+                "downPaymentType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "estimateQBI": false,
+                "estimateRentalDeductions": true,
+                "excludeLoanFromLNW": false,
+                "extra": 75,
+                "extraType": "today$",
+                "frequency": "yearly",
+                "generateIncome": false,
+                "goalIntent": "pay-extra",
+                "icon": "mdi-home",
+                "id": "8d23e28c-9eed-46d2-a639-eca85d913074",
+                "improvementRate": 1,
+                "improvementRateType": "%",
+                "incomeRate": 12,
+                "incomeRateType": "%",
+                "initialBuildingValue": 0,
+                "initialBuildingValueType": "today$",
+                "initialValue": 380000,
+                "initialValueType": "today$",
+                "insuranceRate": 0.5,
+                "insuranceRateType": "%",
+                "interestRate": 5.8,
+                "interestType": "compound",
+                "isPassiveIncome": false,
+                "kind": "priority",
+                "maintenanceRate": 2,
+                "maintenanceRateType": "%",
+                "managementRate": 0,
+                "managementRateType": "%",
+                "monthlyHOA": 0,
+                "monthlyPayment": 2053,
+                "monthlyPaymentType": "today$",
+                "name": "House Payments",
+                "owner": "me",
+                "paymentMethod": "financed",
+                "percentRented": 50,
+                "repeat": false,
+                "selfEmployment": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxRate": 2.12,
+                "taxRateType": "%",
+                "type": "asset"
+              }
+            ]
+          },
+          "schema": 5,
+          "startingConditions": {},
+          "startingConditionsType": "default",
+          "variables": {
+            "assumptionsMode": "fixed",
+            "bbbSaltReversion": true,
+            "bbbSeniorReversion": true,
+            "benefitColaModifier": 0,
+            "bondDividendRate": 3.5,
+            "bondDividendRateCustom": {
+              "data": [],
+              "type": "%"
+            },
+            "bondDividendRateModifier": 0,
+            "bondDividendTax": {
+              "brackets": [],
+              "offset": "income"
+            },
+            "bondDividendTaxMode": "income",
+            "bondDividendTaxRate": 20,
+            "bondInvestmentReturn": 1.5,
+            "bondInvestmentReturnCustom": {
+              "data": [],
+              "type": "%"
+            },
+            "bondInvestmentReturnModifier": 0,
+            "bondSettings": {
+              "allocation": [
+                {
+                  "x": 1,
+                  "y": 0
+                },
+                {
+                  "x": 16,
+                  "y": 15
+                },
+                {
+                  "x": 36,
+                  "y": 40
+                }
+              ],
+              "allocationType": "none",
+              "location": {
+                "accountOrder": [
+                  "7bd140c5-3aac-480d-b251-80da338f07c3",
+                  "9660d88f-45e0-4f2e-bfa4-cac6a66a09a7",
+                  "88d17193-8f54-40ed-8210-81c5edbc1dca",
+                  "719cde36-3c3d-44cb-8b3c-79cf62e0f66b",
+                  "f3659788-5476-4eb9-86e4-47952b171453",
+                  "dd2e10b6-d81e-417d-8c69-d77d7e55f4fa",
+                  "a9dc9d38-8123-467b-8bda-6bd4bf4d4571",
+                  "735625f4-2b57-4a37-9fe7-05dd6330f54a",
+                  "774364fd-5a96-426e-9ae5-16ed7ad9964e",
+                  "a8bad78b-fbf9-44ee-9e5b-5b1ff283a3f8"
+                ],
+                "type": "default"
+              }
+            },
+            "capGains": {
+              "brackets": [],
+              "offset": "income"
+            },
+            "capGainsMode": "fixed",
+            "capGainsModifier": 0,
+            "capGainsTaxAsIncome": false,
+            "capGainsTaxRate": 15,
+            "capGainsTaxablePercent": 100,
+            "cashFlowDefault": "save",
+            "dividendRate": 2.5,
+            "dividendRateCustom": {
+              "data": [
+                {
+                  "x": 1,
+                  "y": 2.5
+                },
+                {
+                  "x": 25,
+                  "y": 2.5
+                },
+                {
+                  "x": 50,
+                  "y": 2.5
+                }
+              ],
+              "type": "%"
+            },
+            "dividendRateModifier": 0,
+            "dividendSettings": {
+              "reinvestment": {
+                "enabled": true
+              }
+            },
+            "dividendTax": {
+              "allowance": 0,
+              "brackets": [],
+              "offset": "income"
+            },
+            "dividendTaxMode": "capGains",
+            "dividendTaxRate": 20,
+            "drawdownOrder": [
+              "excess-cash",
+              "crypto",
+              "taxable",
+              "hsa-medical",
+              "ira/401k",
+              "roth-401k",
+              "roth-ira",
+              "free-roth-ira-contributions",
+              "non-qualified-ira/401k",
+              "non-qualified-roth",
+              "non-qualified-hsa",
+              "all-cash"
+            ],
+            "effectiveIncomeTaxRate": 30,
+            "estate": {
+              "adminRate": 1,
+              "assetLiquidationFee": 6,
+              "charityRate": 0,
+              "stepUpBasis": true,
+              "taxDeferredRate": 25,
+              "taxableGainsRate": 15
+            },
+            "estimateTaxes": true,
+            "filingStatus": "joint",
+            "flexSpending": {
+              "enabled": false,
+              "interpolation": "none",
+              "points": [],
+              "scope": "discretionary"
+            },
+            "fttMode": "none",
+            "fttRate": 0.2,
+            "fttTaxableEvent": "buy-sell",
+            "incomeTaxExtra": [],
+            "incomeTaxMode": "fixed",
+            "incomeTaxModifier": 0,
+            "incomeTaxNational": {
+              "brackets": [],
+              "icon": "mdi-flag",
+              "name": "National Income Tax",
+              "standardDeduction": 0
+            },
+            "inflation": 3,
+            "inflationCustom": {
+              "data": [
+                {
+                  "x": 1,
+                  "y": 3
+                },
+                {
+                  "x": 25,
+                  "y": 3
+                },
+                {
+                  "x": 50,
+                  "y": 3
+                }
+              ],
+              "type": "%"
+            },
+            "inflationModifier": 0,
+            "investmentReturn": 7,
+            "investmentReturnCustom": {
+              "data": [
+                {
+                  "x": 1,
+                  "y": 7.4
+                },
+                {
+                  "x": 25,
+                  "y": 4.9
+                },
+                {
+                  "x": 50,
+                  "y": 6
+                }
+              ],
+              "type": "%"
+            },
+            "investmentReturnModifier": 0,
+            "irmaa": true,
+            "localIncomeTaxRate": 1,
+            "loopYear": 1928,
+            "medicare": true,
+            "projectFrom": "now",
+            "showFutureDollars": false,
+            "showRothConversionIcons": true,
+            "startDate": "2026-03-11",
+            "startYear": 1928,
+            "tcjaReversion": true,
+            "wealthTax": {
+              "allowance": 0,
+              "brackets": [],
+              "standardDeduction": 0
+            },
+            "wealthTaxMetric": "netWorth",
+            "wealthTaxMode": "none",
+            "wealthTaxRate": 0.5,
+            "withholding": {
+              "conversions": 0,
+              "taxDeferred": 20,
+              "taxable": 10
+            }
+          },
+          "withdrawalStrategy": {
+            "1/N": {
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            },
+            "clyatt-95%": {
+              "amount": 4,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 10000,
+              "minEnabled": true,
+              "minType": "today$",
+              "percentOfPrevious": 95
+            },
+            "enabled": false,
+            "fixed-%": {
+              "amount": 4,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 10000,
+              "minEnabled": true,
+              "minType": "today$"
+            },
+            "fixed-amount": {
+              "adjust": true,
+              "amount": 40000,
+              "amountType": "today$"
+            },
+            "guyton-klinger": {
+              "adjustment": 5,
+              "amount": 4,
+              "guardrail": 20,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            },
+            "income": "increase-spending",
+            "initial-%": {
+              "amount": 4,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            },
+            "kitces-ratchet": {
+              "amount": 4,
+              "cooldown": 3,
+              "max": 10,
+              "maxEnabled": true,
+              "maxType": "%",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$",
+              "ratchet": 10,
+              "threshold": 50
+            },
+            "spendMode": "withdraw",
+            "start": {
+              "modifier": "include",
+              "type": "milestone",
+              "value": "retirement"
+            },
+            "strategy": "initial-%",
+            "vpw": {
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            }
+          }
+        },
+        {
+          "accounts": {
+            "events": [
+              {
+                "accountId": "aa1ae0b9-043e-46b4-9397-1afcc2343e89",
+                "balance": 118674.66,
+                "dividendRate": 3,
+                "dividendType": "fixed",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "423131b7-c869-4eb1-ba75-1deebe6c3dc7",
+                "investmentGrowthCustom": {
+                  "data": [
+                    {
+                      "x": 1,
+                      "y": 5
+                    },
+                    {
+                      "x": 10,
+                      "y": 6.25
+                    },
+                    {
+                      "x": 20,
+                      "y": 5
+                    }
+                  ],
+                  "type": "%"
+                },
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "Robinhood individual",
+                "notes": "--- Monarch ---\nRobinhood individual\n--- End Monarch ---",
+                "owner": "joint",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "_rothConversions": {
+                  "amount": 1000,
+                  "amountType": "$",
+                  "data": [
+                    {
+                      "x": 1,
+                      "y": 1000
+                    },
+                    {
+                      "x": 3,
+                      "y": 1000
+                    },
+                    {
+                      "x": 5,
+                      "y": 1000
+                    }
+                  ],
+                  "start": {
+                    "modifier": "include",
+                    "type": "milestone",
+                    "value": "retirement"
+                  },
+                  "type": "$"
+                },
+                "accountId": "3e23a49e-1232-4f24-9e4a-4bcd84ceebb5",
+                "balance": 70259,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "f3659788-5476-4eb9-86e4-47952b171453",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "SERVICENOW 401k - Main",
+                "notes": "--- Monarch ---\nSERVICENOW 401k - Main\n--- End Monarch ---",
+                "owner": "me",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "775c2675-d8ec-4159-95da-46183a41b6a2",
+                "balance": 64996,
+                "costBasis": 22143.5,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "dd2e10b6-d81e-417d-8c69-d77d7e55f4fa",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "Vested ServiceNow Stock",
+                "notes": "--- Monarch ---\nVested ServiceNow Stock\n--- End Monarch ---",
+                "owner": "me",
+                "type": "taxable",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "4e6bab8a-9714-45a9-b492-438fb4d2cf02",
+                "balance": 64030,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "a9dc9d38-8123-467b-8bda-6bd4bf4d4571",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "kind": "account",
+                "liquidity": true,
+                "name": "WHEATON RETIREMENT PLAN (MATCHED)",
+                "notes": "NOTES!!!\n\n--- Monarch ---\nWHEATON RETIREMENT PLAN (MATCHED)\n--- End Monarch ---",
+                "owner": "spouse",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "bfafa556-b932-4d02-840e-77359f682620",
+                "balance": 6436,
+                "costBasis": 4931,
+                "dividendRate": 0,
+                "dividendType": "none",
+                "hidden": false,
+                "icon": "mdi-currency-btc",
+                "id": "675f77ed-4ac6-4fcf-985f-01b336da5276",
+                "investmentGrowthCustom": {
+                  "data": [
+                    {
+                      "x": 1,
+                      "y": 4.5
+                    },
+                    {
+                      "x": 2,
+                      "y": 0
+                    },
+                    {
+                      "x": 6,
+                      "y": 8.7
+                    },
+                    {
+                      "x": 9,
+                      "y": 3
+                    },
+                    {
+                      "x": 10,
+                      "y": 10
+                    },
+                    {
+                      "x": 12,
+                      "y": 4
+                    },
+                    {
+                      "x": 15,
+                      "y": 10
+                    },
+                    {
+                      "x": 18,
+                      "y": 6
+                    },
+                    {
+                      "x": 19,
+                      "y": 2
+                    },
+                    {
+                      "x": 20,
+                      "y": 10
+                    }
+                  ],
+                  "type": "%"
+                },
+                "investmentGrowthRate": 15,
+                "investmentGrowthType": "fixed",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "monteCarloTreatment": "auto",
+                "name": "Coinbase",
+                "notes": "--- Monarch ---\nCoinbase\n--- End Monarch ---",
+                "owner": "me",
+                "type": "crypto",
+                "withdraw": "after",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "137e3311-27de-4992-b5d5-1f07dc1b646c",
+                "balance": 16403,
+                "costBasis": 11052.5,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "7bd140c5-3aac-480d-b251-80da338f07c3",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "Trey Roth IRA",
+                "noEarlyWithdrawals": false,
+                "notes": "--- Monarch ---\nTrey Roth IRA\n--- End Monarch ---",
+                "owner": "spouse",
+                "type": "roth-ira",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "withdrawContribsFree": true,
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "1b89487b-c51d-4df9-a0b4-da08e43cf6b7",
+                "balance": 1944,
+                "costBasis": 835,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "9660d88f-45e0-4f2e-bfa4-cac6a66a09a7",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "Dani Roth IRA",
+                "noEarlyWithdrawals": false,
+                "notes": "--- Monarch ---\nDani Roth IRA\n--- End Monarch ---",
+                "owner": "spouse",
+                "type": "roth-ira",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "withdrawContribsFree": true,
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "41c8ec5c-dfdd-4f0b-a23a-4355d0d2edfe",
+                "balance": 25.44,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "b8773297-9c0b-42a8-b195-acd5ee32f681",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow ESPP",
+                "notes": "--- Monarch ---\nServiceNow ESPP\n--- End Monarch ---",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "f9696d2a-2e01-45d5-a3fd-b88f2d7ba05a",
+                "balance": 101439,
+                "costBasis": 62733,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "a8bad78b-fbf9-44ee-9e5b-5b1ff283a3f8",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow RSU",
+                "notes": "--- Monarch ---\nServiceNow RSU\n--- End Monarch ---",
+                "owner": "me",
+                "type": "taxable",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "d7bbf63b-e3b0-4476-b23e-acfa36d5c67c",
+                "balance": 6171,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "774364fd-5a96-426e-9ae5-16ed7ad9964e",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "WHEATON RETIREMENT PLAN (UNMATCHED) ",
+                "notes": "--- Monarch ---\nWHEATON RETIREMENT PLAN (UNMATCHED)\n--- End Monarch ---",
+                "owner": "spouse",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 65,
+                "EWPenaltyRate": 20,
+                "accountId": "5743e63a-2895-4a29-b3a7-5122c960414f",
+                "balance": 81254,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-medical-bag",
+                "id": "88d17193-8f54-40ed-8210-81c5edbc1dca",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "isPassiveIncome": true,
+                "kind": "account",
+                "liquidity": true,
+                "name": "HSA Fidelity Go",
+                "notes": "--- Monarch ---\nHSA Fidelity Go\n--- End Monarch ---",
+                "owner": "me",
+                "type": "hsa",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "accountId": "05374a1a-6853-4e3a-a8c2-9d8cc3ea23f9",
+                "balance": 34288.36,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "2c28ef66-1f63-4716-a0a9-a887bd78f242",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "SoFi Savings - Trey",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "05b091ee-e992-4c85-9e6d-c3d326a1d99c",
+                "balance": 1064.92,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "e47587ce-aa9a-407b-bc88-dba3b839f0c4",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "SoFi Invest Account",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "a5f0d583-2b45-4857-8b41-376b3bc4d077",
+                "balance": 0,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "b8e98b15-0f52-480f-bfb2-02f72e11e878",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "SoFi Checking - Trey",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "accountId": "323851be-76df-470b-b1ed-7b455bc99615",
+                "balance": 25,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hidden": false,
+                "icon": "mdi-piggy-bank",
+                "id": "b554a3a5-2bb5-4bc2-a751-39d1aa882b77",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "none",
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow ESPP",
+                "owner": "me",
+                "repurpose": true,
+                "type": "savings",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                }
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "d289e09c-04c3-48fe-91d7-a777e9e07aea",
+                "balance": 35321,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "719cde36-3c3d-44cb-8b3c-79cf62e0f66b",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "kind": "account",
+                "liquidity": true,
+                "name": "ServiceNow 401k - Roth",
+                "notes": "--- Monarch ---\nServiceNow 401k - Roth\n--- End Monarch ---",
+                "owner": "me",
+                "rmdType": "none",
+                "type": "roth-401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              },
+              {
+                "EWAge": 60,
+                "EWPenaltyRate": 10,
+                "accountId": "22390343-5edd-402b-8d99-dac54e73c8e6",
+                "balance": 18254,
+                "dividendRate": 0,
+                "dividendType": "plan",
+                "hasEWPenalty": true,
+                "hidden": false,
+                "icon": "mdi-finance",
+                "id": "735625f4-2b57-4a37-9fe7-05dd6330f54a",
+                "investmentGrowthRate": 0,
+                "investmentGrowthType": "plan",
+                "kind": "account",
+                "liquidity": true,
+                "name": " ServiceNow 401k - Standard self directed",
+                "notes": "--- Monarch ---\nServiceNow 401k - Standard self directed\n--- End Monarch ---",
+                "owner": "me",
+                "rmdType": "us",
+                "type": "401k",
+                "withdrawAge": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "yearlyFee": 0,
+                "yearlyFeeType": "%"
+              }
+            ]
+          },
+          "assets": {
+            "events": [
+              {
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "d999c740-e42b-45a6-982f-8b88a9ae0b89",
+                "brokersFee": 0,
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "hidden": false,
+                "icon": "mdi-car",
+                "id": "ebe62340-2d79-4bb1-aa21-0bffbf84966f",
+                "insuranceRate": 4,
+                "insuranceRateType": "%",
+                "kind": "real-asset",
+                "loans": [],
+                "maintenanceRate": 5,
+                "maintenanceRateType": "%",
+                "name": "Volt",
+                "owner": "me",
+                "purchasePrice": 32000,
+                "repeat": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "subtype": "",
+                "taxRate": 1,
+                "taxRateType": "%",
+                "type": "car",
+                "value": 14500,
+                "yearlyChange": {
+                  "amount": 8,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "depreciate"
+                }
+              },
+              {
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "8b7c494b-9d20-46a0-8905-afa933dcfee3",
+                "brokersFee": 5.5,
+                "cancelRent": true,
+                "classification": "residential",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "estimateQBI": false,
+                "estimateRentalDeductions": true,
+                "generateIncome": false,
+                "hidden": false,
+                "icon": "mdi-home",
+                "id": "df7f579f-3437-40ad-8f73-22acdd0fb0fa",
+                "improvementRate": 1,
+                "improvementRateType": "%",
+                "incomeRate": 12,
+                "incomeRateType": "%",
+                "insuranceRate": 0.5,
+                "insuranceRateType": "%",
+                "isPassiveIncome": false,
+                "kind": "real-asset",
+                "loans": [
+                  {
+                    "balance": 333806.21,
+                    "compounding": "monthly",
+                    "hidden": false,
+                    "icon": "mdi-home",
+                    "id": "0270e16b-1906-5cc6-9188-1c60747eb576",
+                    "interestRate": 5.8,
+                    "interestType": "compound",
+                    "monthlyPayment": 2053,
+                    "name": "House Mortgage",
+                    "owner": "me",
+                    "type": "mortgage"
+                  }
+                ],
+                "maintenanceRate": 2,
+                "maintenanceRateType": "%",
+                "managementRate": 0,
+                "managementRateType": "%",
+                "monthlyHOA": 0,
+                "monthlyHOAType": "today$",
+                "name": "House",
+                "owner": "me",
+                "percentRented": 50,
+                "purchasePrice": 380000,
+                "repeat": false,
+                "selfEmployment": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "subtype": "",
+                "taxRate": 2.12,
+                "taxRateType": "%",
+                "type": "real-estate",
+                "value": 455700,
+                "yearlyChange": {
+                  "amount": 3,
+                  "amountType": "today$",
+                  "limit": 550000,
+                  "limitEnabled": true,
+                  "limitType": "today$",
+                  "type": "appreciate"
+                }
+              },
+              {
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "c1ac2d2d-4d15-4aef-a4f1-66d8039c30e1",
+                "brokersFee": 0,
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "hidden": false,
+                "icon": "mdi-car",
+                "id": "7ecaaa38-7218-411a-b212-649081c47d0d",
+                "insuranceRate": 4,
+                "insuranceRateType": "%",
+                "kind": "real-asset",
+                "loans": [
+                  {
+                    "balance": 60000,
+                    "compounding": "monthly",
+                    "hidden": false,
+                    "icon": "mdi-car",
+                    "id": "1b62217a-de05-56d4-8812-44ec196fc42c",
+                    "interestRate": 0,
+                    "interestType": "simple",
+                    "monthlyPayment": 4500,
+                    "name": "Car Loan",
+                    "owner": "me",
+                    "type": "auto-loan"
+                  }
+                ],
+                "maintenanceRate": 5,
+                "maintenanceRateType": "%",
+                "name": "Car",
+                "owner": "me",
+                "purchasePrice": 64000,
+                "repeat": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "subtype": "",
+                "taxRate": 1,
+                "taxRateType": "%",
+                "type": "car",
+                "value": 55000,
+                "yearlyChange": {
+                  "amount": 8,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "depreciate"
+                }
+              }
+            ]
+          },
+          "expenses": {
+            "events": [
+              {
+                "amount": 6155,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "monthly",
+                "icon": "mdi-home-city",
+                "id": "f284e584-3b3f-426e-b8b7-7fc85d9f445d",
+                "kind": "expense",
+                "name": "Living Expenses",
+                "owner": "me",
+                "spendingType": "essential",
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "type": "living-expenses",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 610,
+                "amountType": "today$",
+                "end": {
+                  "type": "date",
+                  "value": "2025-12-01"
+                },
+                "frequency": "monthly",
+                "icon": "mdi-home-city",
+                "id": "ab0cfa8e-0fef-4d1a-b15f-8faa94dcefd0",
+                "kind": "expense",
+                "name": "Kia Lease",
+                "owner": "me",
+                "spendingType": "essential",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "living-expenses",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 10000,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "healthcareType": "standard",
+                "icon": "mdi-heart-plus",
+                "id": "deccc0e8-9e0b-4f0d-bc45-9873053b95ab",
+                "itemized": false,
+                "kind": "expense",
+                "name": "Health Care",
+                "owner": "joint",
+                "spendingType": "essential",
+                "start": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "taxDeductible": false,
+                "type": "health-care",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 12480,
+                "amountType": "today$",
+                "compounding": "daily",
+                "downPayment": 0,
+                "downPaymentType": "today$",
+                "effectiveDate": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "end": {
+                  "modifier": "exclude",
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "forgiveAt": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "frequency": "monthly",
+                "hasForgiveness": false,
+                "icon": "mdi-weight-pound",
+                "id": "a049a51e-6888-4a85-94dd-3824c964d280",
+                "interestRate": 0,
+                "interestType": "compound",
+                "kind": "expense",
+                "monthlyPayment": 240,
+                "monthlyPaymentType": "today$",
+                "name": "HVAC Payment",
+                "owner": "me",
+                "paymentMethod": "financed",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "debt",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 15000,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "once",
+                "icon": "mdi-diamond-stone",
+                "id": "9de51d8a-4af4-45e6-b3a2-b775a3982690",
+                "kind": "expense",
+                "name": "Jane's Wedding",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "type": "date",
+                  "value": "2064-01-01"
+                },
+                "switchToMarried": false,
+                "type": "wedding",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 45000,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "once",
+                "fundWithAccounts": [
+                  "423131b7-c869-4eb1-ba75-1deebe6c3dc7"
+                ],
+                "icon": "mdi-currency-usd-circle",
+                "id": "4960bcd7-43a2-4db7-9cb9-994cb6d9b53d",
+                "itemized": false,
+                "kind": "expense",
+                "name": "Purchase Car",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2026-01-01"
+                },
+                "taxDeductible": false,
+                "type": "other",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 12000,
+                "amountType": "today$",
+                "donationType": "custom",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "icon": "mdi-charity",
+                "id": "1e6b1593-72b4-42f4-96c5-29cabab36f57",
+                "itemized": true,
+                "kind": "expense",
+                "name": "Tithe",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxDeductible": [
+                  "federal",
+                  "state"
+                ],
+                "type": "charity",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 1200,
+                "amountType": "today$",
+                "donationType": "custom",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "icon": "mdi-charity",
+                "id": "32afbc35-7b0e-43bd-938d-02ed98055f59",
+                "itemized": true,
+                "kind": "expense",
+                "name": "Charity - Navs",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxDeductible": [
+                  "federal",
+                  "state"
+                ],
+                "type": "charity",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 4000,
+                "amountType": "today$",
+                "end": {
+                  "type": "date",
+                  "value": "2029-12-01"
+                },
+                "frequency": "monthly",
+                "icon": "mdi-human-child",
+                "id": "d5149a1a-d6eb-4610-b2fa-3e8737b5c372",
+                "kind": "expense",
+                "name": "Nanny",
+                "owner": "me",
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2026-05-01"
+                },
+                "type": "dependent-support",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 0,
+                "amountType": "today$",
+                "compounding": "daily",
+                "debtId": "bda7e133-8649-4aa5-84ae-f5a1352c0afb",
+                "downPayment": 0,
+                "downPaymentType": "today$",
+                "effectiveDate": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "end": {
+                  "type": "keyword",
+                  "value": "never"
+                },
+                "forgiveAt": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "frequency": "monthly",
+                "hasForgiveness": false,
+                "hidden": false,
+                "icon": "mdi-credit-card",
+                "id": "540a84c3-6210-4d2a-82c4-fc09f4f330f0",
+                "interestRate": 0,
+                "interestType": "compound",
+                "kind": "expense",
+                "monthlyPayment": 240,
+                "monthlyPaymentType": "today$",
+                "name": "Credit Card Debt",
+                "notes": "--- Monarch ---\nCREDIT CARD (...5259)\n--- End Monarch ---",
+                "owner": "me",
+                "paymentMethod": "financed",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "subtype": "credit-card",
+                "type": "debt",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "amount": 77,
+                "amountType": "today$",
+                "donationType": "custom",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "once",
+                "icon": "mdi-charity",
+                "id": "a534989c-406e-476e-9995-44adba037b5c",
+                "itemized": true,
+                "kind": "expense",
+                "name": "Charity - Navs",
+                "notes": "--- Monarch ---\nGarbage\n--- End Monarch ---",
+                "owner": "me",
+                "repeat": false,
+                "spendingType": "discretionary",
+                "start": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "lifeExpectancy"
+                },
+                "taxDeductible": [
+                  "federal",
+                  "state"
+                ],
+                "type": "charity",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "none"
+                }
+              },
+              {
+                "_meta": {
+                  "deletion": "locked"
+                },
+                "amount": 0,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "generated": true,
+                "healthcareInflationModifier": 2,
+                "icon": "mdi-hospital-box",
+                "id": "69fbc162-0b0e-4709-ae75-11fcc4444c3b",
+                "kind": "expense",
+                "name": "Medicare",
+                "owner": "me",
+                "partAPremium": 0,
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2056-08-01"
+                },
+                "supplementalPremium": 0,
+                "supplementalType": "none",
+                "type": "medicare",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "_meta": {
+                  "deletion": "locked"
+                },
+                "amount": 0,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "frequency": "yearly",
+                "generated": true,
+                "healthcareInflationModifier": 2,
+                "icon": "mdi-hospital-box",
+                "id": "7334a888-fe5e-43e6-ae1f-46b3770ba239",
+                "kind": "expense",
+                "name": "Medicare",
+                "owner": "spouse",
+                "partAPremium": 0,
+                "spendingType": "essential",
+                "start": {
+                  "type": "date",
+                  "value": "2056-04-01"
+                },
+                "supplementalPremium": 0,
+                "supplementalType": "none",
+                "type": "medicare",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              }
+            ]
+          },
+          "icon": "mdi-chart-areaspline",
+          "id": "e21376d9-c991-4ecc-891f-f1c98c729a47",
+          "income": {
+            "events": [
+              {
+                "amount": 189500,
+                "amountType": "today$",
+                "contribsReduceTaxableIncome": true,
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goPartTime": false,
+                "hasPension": false,
+                "icon": "mdi-office-building",
+                "id": "aefd47bb-bcbe-4f77-9d73-8dc23be0e2ee",
+                "kind": "income",
+                "name": "ServiceNow Base",
+                "owner": "me",
+                "partTimeEnd": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "partTimeRate": 50,
+                "partTimeStart": {
+                  "type": "date",
+                  "value": "2036-01-01"
+                },
+                "pensionContribution": 0,
+                "pensionContributionType": "%",
+                "pensionPayoutAmount": 0,
+                "pensionPayoutRate": 25,
+                "pensionPayoutType": "fap",
+                "pensionPayoutsAreTaxFree": false,
+                "pensionPayoutsEnd": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "pensionPayoutsStart": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "preventOverflow": false,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxCharacter": "wage",
+                "taxExempt": false,
+                "type": "salary",
+                "withholdingMode": "fixed",
+                "withholdingRate": 25,
+                "yearlyChange": {
+                  "amount": 1,
+                  "amountType": "today$",
+                  "limit": 185000,
+                  "limitEnabled": true,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 80000,
+                "amountType": "today$",
+                "contribsReduceTaxableIncome": true,
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goPartTime": false,
+                "hasPension": false,
+                "icon": "mdi-office-building",
+                "id": "7fefd1d3-938f-4618-8e18-59414f0bf9a3",
+                "kind": "income",
+                "name": "Wheaton",
+                "owner": "spouse",
+                "partTimeEnd": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "partTimeRate": 50,
+                "partTimeStart": {
+                  "type": "date",
+                  "value": "2036-01-01"
+                },
+                "pensionContribution": 0,
+                "pensionContributionType": "%",
+                "pensionPayoutAmount": 0,
+                "pensionPayoutRate": 25,
+                "pensionPayoutType": "fap",
+                "pensionPayoutsAreTaxFree": false,
+                "pensionPayoutsEnd": {
+                  "modifier": "exclude",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "pensionPayoutsStart": {
+                  "modifier": "include",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "preventOverflow": false,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxCharacter": "wage",
+                "taxExempt": false,
+                "type": "salary",
+                "withholdingMode": "fixed",
+                "withholdingRate": 25,
+                "yearlyChange": {
+                  "amount": 2,
+                  "amountType": "today$",
+                  "limit": 95000,
+                  "limitEnabled": true,
+                  "limitType": "today$",
+                  "type": "increase"
+                }
+              },
+              {
+                "amount": 7605,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "estimateIncome": false,
+                "expectedPercent": 100,
+                "frequency": "yearly",
+                "icon": "mdi-account-supervisor-circle-outline",
+                "id": "cc3326e1-98fc-4b74-acfd-b32d039926a5",
+                "kind": "income",
+                "name": "Social Security",
+                "owner": "me",
+                "primaryInsuranceAmount": 0,
+                "start": {
+                  "type": "date",
+                  "value": "2053-01-01"
+                },
+                "taxExempt": false,
+                "type": "social-security",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 4344,
+                "amountType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "estimateIncome": false,
+                "expectedPercent": 100,
+                "frequency": "yearly",
+                "icon": "mdi-account-supervisor-circle-outline",
+                "id": "a9272979-e57f-4d79-a9f0-db10aceed4de",
+                "kind": "income",
+                "name": "Social Security",
+                "owner": "spouse",
+                "primaryInsuranceAmount": 0,
+                "start": {
+                  "type": "date",
+                  "value": "2053-01-01"
+                },
+                "taxExempt": false,
+                "type": "social-security",
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              },
+              {
+                "amount": 63000,
+                "amountType": "today$",
+                "contribsReduceTaxableIncome": true,
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goPartTime": false,
+                "hasPension": false,
+                "icon": "mdi-office-building",
+                "id": "33bec4c5-2042-4bcc-8c82-8c0670bc7775",
+                "kind": "income",
+                "name": "Salary",
+                "owner": "me",
+                "partTimeEnd": {
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "partTimeRate": 50,
+                "partTimeStart": {
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "pensionContribution": 0,
+                "pensionContributionType": "%",
+                "pensionPayoutAmount": 0,
+                "pensionPayoutRate": 25,
+                "pensionPayoutType": "fap",
+                "pensionPayoutsAreTaxFree": false,
+                "pensionPayoutsEnd": {
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "pensionPayoutsStart": {
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "start": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "now"
+                },
+                "taxCharacter": "auto",
+                "taxExempt": false,
+                "type": "salary",
+                "withholdingMode": "fixed",
+                "withholdingRate": 35,
+                "yearlyChange": {
+                  "amount": 0,
+                  "amountType": "today$",
+                  "limit": 0,
+                  "limitEnabled": false,
+                  "limitType": "today$",
+                  "type": "match-inflation"
+                }
+              }
+            ]
+          },
+          "lastUpdated": 1794903600542,
+          "meta": {
+            "hasAddedPriorities": false,
+            "index": 1,
+            "migrationNotices": [
+              {
+                "caption": "See what changed and what you may want to add back.",
+                "details": {
+                  "caption": "Key details from your previous setup",
+                  "guidance": "To include an account again, add it in Net Worth. Then add any contributions or transfers you still need.",
+                  "paragraphs": [
+                    "Plans now use the accounts in Net Worth. The accounts below used to exist only in this plan and couldn’t be carried over automatically.",
+                    "Their related contributions and transfers didn’t carry over either."
+                  ],
+                  "sections": [
+                    {
+                      "items": [
+                        {
+                          "details": [
+                            {
+                              "label": "Type",
+                              "value": "Taxable Investments"
+                            },
+                            {
+                              "label": "Balance",
+                              "value": "USD 0.00"
+                            }
+                          ],
+                          "name": "Taxable Investments"
+                        }
+                      ],
+                      "title": "Accounts"
+                    },
+                    {
+                      "items": [
+                        {
+                          "details": [
+                            {
+                              "label": "Kind",
+                              "value": "Taxable Investments"
+                            },
+                            {
+                              "label": "To",
+                              "value": "Taxable Investments"
+                            },
+                            {
+                              "label": "Contribution",
+                              "value": "As much as possible"
+                            },
+                            {
+                              "label": "Frequency",
+                              "value": "a year"
+                            }
+                          ],
+                          "name": "Taxable Investments"
+                        }
+                      ],
+                      "title": "Related contributions and transfers"
+                    }
+                  ],
+                  "title": "Previous accounts in this plan"
+                },
+                "id": "plan-only-accounts-removed:529851a0-ef22-4101-b1c6-679765597dba",
+                "title": "Review this plan’s accounts"
+              }
+            ]
+          },
+          "milestones": [
+            {
+              "color": "teal-lighten-1",
+              "criteria": [
+                {
+                  "type": "year",
+                  "value": "2053-01-01"
+                }
+              ],
+              "icon": "mdi-palm-tree",
+              "id": "retirement",
+              "name": "Your Retirement"
+            },
+            {
+              "color": "light-blue-lighten-1",
+              "criteria": [
+                {
+                  "type": "year",
+                  "value": "2056-01-01"
+                }
+              ],
+              "icon": "mdi-palm-tree",
+              "id": "spouseRetirement",
+              "name": "Partner's Retirement",
+              "schema": 0.2
+            },
+            {
+              "color": "blue-grey-lighten-1",
+              "criteria": [
+                {
+                  "precision": "yearly",
+                  "type": "age",
+                  "years": 100
+                }
+              ],
+              "icon": "mdi-heart-pulse",
+              "id": "lifeExpectancy",
+              "name": "Your Life Expectancy"
+            },
+            {
+              "color": "blue-grey-lighten-1",
+              "criteria": [
+                {
+                  "precision": "yearly",
+                  "type": "age",
+                  "years": 100
+                }
+              ],
+              "icon": "mdi-heart-pulse",
+              "id": "spouseLifeExpectancy",
+              "name": "Partner's Life Expectancy"
+            },
+            {
+              "color": "blue-lighten-1",
+              "criteria": [
+                {
+                  "fixedRange": true,
+                  "measurement": "avg",
+                  "operator": ">=",
+                  "range": 3,
+                  "type": "netWorth",
+                  "value": 25,
+                  "valueType": "expenses"
+                }
+              ],
+              "icon": "mdi-flag-variant",
+              "id": "fi",
+              "name": "Financial Independence"
+            },
+            {
+              "color": "orange-lighten-1",
+              "criteria": [
+                {
+                  "operator": "==",
+                  "removable": true,
+                  "type": "totalDebt",
+                  "value": 0,
+                  "valueType": "$"
+                }
+              ],
+              "icon": "mdi-weight-pound",
+              "id": "0d372c77-42e2-4b89-b321-0d7a5978dd43",
+              "name": "Debt Free",
+              "removable": true
+            }
+          ],
+          "montecarlo": {
+            "blockSize": 5,
+            "bondReturn": "backtest",
+            "bondReturnMean": 3,
+            "bondReturnStdDev": 2,
+            "cryptoReturn": "custom",
+            "cryptoReturnMean": 12,
+            "cryptoReturnStdDev": 50,
+            "dividendRate": "backtest",
+            "dividendRateMean": 2.5,
+            "dividendRateStdDev": 5,
+            "inflation": "backtest",
+            "inflationMean": 3,
+            "inflationStdDev": 8,
+            "investmentReturn": "backtest",
+            "investmentReturnMean": 8,
+            "investmentReturnStdDev": 12,
+            "iterations": 2,
+            "metric": "netWorth",
+            "metrics": [
+              "netWorth",
+              "expenses",
+              "wr"
+            ],
+            "sampling": "backtest-random-restart",
+            "splitPoint": "retirement",
+            "splitPointModifier": "include",
+            "statsMetric": "expenses",
+            "trialMetric": "netWorth",
+            "trials": 100
+          },
+          "name": "Nanny - Full Commission",
+          "priorities": {
+            "events": [
+              {
+                "accountId": "88d17193-8f54-40ed-8210-81c5edbc1dca",
+                "amount": 0,
+                "amountType": "today$",
+                "contributionsAreFixed": true,
+                "desiredContribution": "max",
+                "employerMatch": 2000,
+                "employerMatchType": "today$",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "monthly",
+                "goalIntent": "invest",
+                "icon": "mdi-medical-bag",
+                "id": "33a96742-751a-4986-8c60-3eeb61cbb0d7",
+                "kind": "priority",
+                "name": "HSA (invested)",
+                "owner": "me",
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "hsa",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "family"
+              },
+              {
+                "accountId": "f3659788-5476-4eb9-86e4-47952b171453",
+                "catchUpContributionsAreRoth": false,
+                "contribution": 6,
+                "contributionLimit": 0,
+                "contributionType": "%",
+                "contributionsAreFixed": false,
+                "employerMatch": 3,
+                "employerMatchIsRoth": false,
+                "employerMatchLimit": 0,
+                "employerMatchType": "%",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "goalIntent": "invest",
+                "icon": "mdi-finance",
+                "id": "fc800451-e08d-4efd-a879-6225e2062868",
+                "incomeStreamId": "aefd47bb-bcbe-4f77-9d73-8dc23be0e2ee",
+                "kind": "priority",
+                "name": "401k",
+                "owner": "me",
+                "reduceEmployerMatch": true,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "401k",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "us"
+              },
+              {
+                "accountId": "a9dc9d38-8123-467b-8bda-6bd4bf4d4571",
+                "catchUpContributionsAreRoth": false,
+                "contribution": 4,
+                "contributionLimit": 0,
+                "contributionType": "%",
+                "contributionsAreFixed": false,
+                "employerMatch": 6,
+                "employerMatchIsRoth": false,
+                "employerMatchLimit": 0,
+                "employerMatchType": "%",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "spouseRetirement"
+                },
+                "goalIntent": "invest",
+                "icon": "mdi-finance",
+                "id": "0506e4e2-d6ba-4465-88a6-8a253b657410",
+                "incomeStreamId": "7fefd1d3-938f-4618-8e18-59414f0bf9a3",
+                "kind": "priority",
+                "name": "403b (matched)",
+                "owner": "spouse",
+                "reduceEmployerMatch": true,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "401k",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "us"
+              },
+              {
+                "accountId": "774364fd-5a96-426e-9ae5-16ed7ad9964e",
+                "catchUpContributionsAreRoth": false,
+                "contribution": 1,
+                "contributionLimit": 0,
+                "contributionType": "%",
+                "contributionsAreFixed": false,
+                "employerMatch": 0,
+                "employerMatchIsRoth": false,
+                "employerMatchLimit": 0,
+                "employerMatchType": "%",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "spouseRetirement"
+                },
+                "goalIntent": "invest",
+                "icon": "mdi-finance",
+                "id": "be83bbe3-6334-4463-940d-1b6123bd2f0d",
+                "incomeStreamId": "7fefd1d3-938f-4618-8e18-59414f0bf9a3",
+                "kind": "priority",
+                "name": "403b (unmatched)",
+                "owner": "spouse",
+                "reduceEmployerMatch": true,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "type": "401k",
+                "yearlyLimit": 0,
+                "yearlyLimit$Type": "today$",
+                "yearlyLimitType": "us"
+              },
+              {
+                "accountId": "b8773297-9c0b-42a8-b195-acd5ee32f681",
+                "amount": 5000,
+                "amountType": "today$",
+                "contribution": 25000,
+                "contributionType": "today$",
+                "contributionsAreFixed": false,
+                "desiredContribution": "amount",
+                "end": {
+                  "modifier": "exclude",
+                  "type": "milestone",
+                  "value": "retirement"
+                },
+                "frequency": "yearly",
+                "goalIntent": "maintain",
+                "icon": "mdi-piggy-bank",
+                "id": "10595c48-2523-4747-9b0b-b824447f0a54",
+                "kind": "priority",
+                "mode": "unbounded",
+                "name": "ServiceNow ESPP",
+                "owner": "me",
+                "showChartIcon": true,
+                "start": {
+                  "type": "date",
+                  "value": "2027-01-01"
+                },
+                "tapFund": false,
+                "tapRate": 25,
+                "type": "savings"
+              },
+              {
+                "amount": 446600,
+                "amountType": "today$",
+                "assessedValue": 0,
+                "assessedValueGrowthRateLimit": 0,
+                "assessedValueGrowthRateLimitType": "auto",
+                "assessedValueType": "market-value",
+                "assetId": "df7f579f-3437-40ad-8f73-22acdd0fb0fa",
+                "balance": 335500,
+                "balanceType": "today$",
+                "brokersFee": 5.5,
+                "cancelRent": true,
+                "classification": "residential",
+                "compounding": "monthly",
+                "contributionsAreFixed": false,
+                "desiredContribution": "max",
+                "downPayment": 0,
+                "downPaymentType": "today$",
+                "end": {
+                  "modifier": "include",
+                  "type": "keyword",
+                  "value": "endOfPlan"
+                },
+                "estimateQBI": false,
+                "estimateRentalDeductions": true,
+                "excludeLoanFromLNW": false,
+                "extra": 75,
+                "extraType": "today$",
+                "frequency": "yearly",
+                "generateIncome": false,
+                "goalIntent": "pay-extra",
+                "icon": "mdi-home",
+                "id": "8d23e28c-9eed-46d2-a639-eca85d913074",
+                "improvementRate": 1,
+                "improvementRateType": "%",
+                "incomeRate": 12,
+                "incomeRateType": "%",
+                "initialBuildingValue": 0,
+                "initialBuildingValueType": "today$",
+                "initialValue": 380000,
+                "initialValueType": "today$",
+                "insuranceRate": 0.5,
+                "insuranceRateType": "%",
+                "interestRate": 5.8,
+                "interestType": "compound",
+                "isPassiveIncome": false,
+                "kind": "priority",
+                "maintenanceRate": 2,
+                "maintenanceRateType": "%",
+                "managementRate": 0,
+                "managementRateType": "%",
+                "monthlyHOA": 0,
+                "monthlyPayment": 2053,
+                "monthlyPaymentType": "today$",
+                "name": "House Payments",
+                "owner": "me",
+                "paymentMethod": "financed",
+                "percentRented": 50,
+                "repeat": false,
+                "selfEmployment": false,
+                "sellIfNeeded": false,
+                "start": {
+                  "type": "keyword",
+                  "value": "beforeCurrentYear"
+                },
+                "taxRate": 2.12,
+                "taxRateType": "%",
+                "type": "asset"
+              }
+            ]
+          },
+          "schema": 5,
+          "startingConditions": {},
+          "startingConditionsType": "default",
+          "variables": {
+            "assumptionsMode": "fixed",
+            "bbbSaltReversion": true,
+            "bbbSeniorReversion": true,
+            "benefitColaModifier": 0,
+            "bondDividendRate": 3.5,
+            "bondDividendRateCustom": {
+              "data": [],
+              "type": "%"
+            },
+            "bondDividendRateModifier": 0,
+            "bondDividendTax": {
+              "brackets": [],
+              "offset": "income"
+            },
+            "bondDividendTaxMode": "income",
+            "bondDividendTaxRate": 20,
+            "bondInvestmentReturn": 1.5,
+            "bondInvestmentReturnCustom": {
+              "data": [],
+              "type": "%"
+            },
+            "bondInvestmentReturnModifier": 0,
+            "bondSettings": {
+              "allocation": [
+                {
+                  "x": 1,
+                  "y": 0
+                },
+                {
+                  "x": 16,
+                  "y": 15
+                },
+                {
+                  "x": 36,
+                  "y": 40
+                }
+              ],
+              "allocationType": "none",
+              "location": {
+                "accountOrder": [
+                  "7bd140c5-3aac-480d-b251-80da338f07c3",
+                  "9660d88f-45e0-4f2e-bfa4-cac6a66a09a7",
+                  "88d17193-8f54-40ed-8210-81c5edbc1dca",
+                  "719cde36-3c3d-44cb-8b3c-79cf62e0f66b",
+                  "f3659788-5476-4eb9-86e4-47952b171453",
+                  "dd2e10b6-d81e-417d-8c69-d77d7e55f4fa",
+                  "a9dc9d38-8123-467b-8bda-6bd4bf4d4571",
+                  "735625f4-2b57-4a37-9fe7-05dd6330f54a",
+                  "774364fd-5a96-426e-9ae5-16ed7ad9964e",
+                  "a8bad78b-fbf9-44ee-9e5b-5b1ff283a3f8"
+                ],
+                "type": "default"
+              }
+            },
+            "capGains": {
+              "brackets": [],
+              "offset": "income"
+            },
+            "capGainsMode": "fixed",
+            "capGainsModifier": 0,
+            "capGainsTaxAsIncome": false,
+            "capGainsTaxRate": 15,
+            "capGainsTaxablePercent": 100,
+            "cashFlowDefault": "save",
+            "dividendRate": 2.5,
+            "dividendRateCustom": {
+              "data": [
+                {
+                  "x": 1,
+                  "y": 2.5
+                },
+                {
+                  "x": 25,
+                  "y": 2.5
+                },
+                {
+                  "x": 50,
+                  "y": 2.5
+                }
+              ],
+              "type": "%"
+            },
+            "dividendRateModifier": 0,
+            "dividendSettings": {
+              "reinvestment": {
+                "enabled": true
+              }
+            },
+            "dividendTax": {
+              "allowance": 0,
+              "brackets": [],
+              "offset": "income"
+            },
+            "dividendTaxMode": "capGains",
+            "dividendTaxRate": 20,
+            "drawdownOrder": [
+              "excess-cash",
+              "crypto",
+              "taxable",
+              "hsa-medical",
+              "ira/401k",
+              "roth-401k",
+              "roth-ira",
+              "free-roth-ira-contributions",
+              "non-qualified-ira/401k",
+              "non-qualified-roth",
+              "non-qualified-hsa",
+              "all-cash"
+            ],
+            "effectiveIncomeTaxRate": 30,
+            "estate": {
+              "adminRate": 1,
+              "assetLiquidationFee": 6,
+              "charityRate": 0,
+              "stepUpBasis": true,
+              "taxDeferredRate": 25,
+              "taxableGainsRate": 15
+            },
+            "estimateTaxes": true,
+            "filingStatus": "joint",
+            "flexSpending": {
+              "enabled": false,
+              "interpolation": "none",
+              "points": [],
+              "scope": "discretionary"
+            },
+            "fttMode": "none",
+            "fttRate": 0.2,
+            "fttTaxableEvent": "buy-sell",
+            "incomeTaxExtra": [],
+            "incomeTaxMode": "fixed",
+            "incomeTaxModifier": 0,
+            "incomeTaxNational": {
+              "brackets": [],
+              "icon": "mdi-flag",
+              "name": "National Income Tax",
+              "standardDeduction": 0
+            },
+            "inflation": 3,
+            "inflationCustom": {
+              "data": [
+                {
+                  "x": 1,
+                  "y": 3
+                },
+                {
+                  "x": 25,
+                  "y": 3
+                },
+                {
+                  "x": 50,
+                  "y": 3
+                }
+              ],
+              "type": "%"
+            },
+            "inflationModifier": 0,
+            "investmentReturn": 7,
+            "investmentReturnCustom": {
+              "data": [
+                {
+                  "x": 1,
+                  "y": 7.4
+                },
+                {
+                  "x": 25,
+                  "y": 4.9
+                },
+                {
+                  "x": 50,
+                  "y": 6
+                }
+              ],
+              "type": "%"
+            },
+            "investmentReturnModifier": 0,
+            "irmaa": true,
+            "localIncomeTaxRate": 1,
+            "loopYear": 1928,
+            "medicare": true,
+            "projectFrom": "now",
+            "showFutureDollars": false,
+            "showRothConversionIcons": true,
+            "startDate": "2026-03-11",
+            "startYear": 1928,
+            "tcjaReversion": true,
+            "wealthTax": {
+              "allowance": 0,
+              "brackets": [],
+              "standardDeduction": 0
+            },
+            "wealthTaxMetric": "netWorth",
+            "wealthTaxMode": "none",
+            "wealthTaxRate": 0.5,
+            "withholding": {
+              "conversions": 0,
+              "taxDeferred": 20,
+              "taxable": 10
+            }
+          },
+          "withdrawalStrategy": {
+            "1/N": {
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            },
+            "clyatt-95%": {
+              "amount": 4,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 10000,
+              "minEnabled": true,
+              "minType": "today$",
+              "percentOfPrevious": 95
+            },
+            "enabled": false,
+            "fixed-%": {
+              "amount": 4,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 10000,
+              "minEnabled": true,
+              "minType": "today$"
+            },
+            "fixed-amount": {
+              "adjust": true,
+              "amount": 40000,
+              "amountType": "today$"
+            },
+            "guyton-klinger": {
+              "adjustment": 5,
+              "amount": 4,
+              "guardrail": 20,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            },
+            "income": "increase-spending",
+            "initial-%": {
+              "amount": 4,
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            },
+            "kitces-ratchet": {
+              "amount": 4,
+              "cooldown": 3,
+              "max": 10,
+              "maxEnabled": true,
+              "maxType": "%",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$",
+              "ratchet": 10,
+              "threshold": 50
+            },
+            "spendMode": "withdraw",
+            "start": {
+              "modifier": "include",
+              "type": "milestone",
+              "value": "retirement"
+            },
+            "strategy": "initial-%",
+            "vpw": {
+              "max": 1000000,
+              "maxEnabled": false,
+              "maxType": "today$",
+              "min": 0,
+              "minEnabled": false,
+              "minType": "today$"
+            }
+          }
+        }
+      ],
+      "settings": {
+        "acceptedTerms": true,
+        "accessibility": {
+          "reduceTransparency": false
+        },
+        "allowSupportAccess": false,
+        "billing": "yearly",
+        "ci": {
+          "currency": "USD",
+          "locale": "en-US"
+        },
+        "completedOnboarding": true,
+        "effectiveTaxRate": {
+          "income": {
+            "nonTaxableCapitalWithdrawals": false,
+            "nonTaxableSaleProceeds": false,
+            "taxFreeDistributions": false
+          },
+          "tax": {
+            "local": true,
+            "property": false
+          }
+        },
+        "eventContainers": {
+          "active": [
+            "priorities"
+          ],
+          "dense": [],
+          "pinned": []
+        },
+        "forms": {
+          "countryFilter": "all",
+          "view": "dense"
+        },
+        "keepMeLoggedIn": true,
+        "lastUpdated": 1795460570017,
+        "layout": {
+          "cardDensity": "default"
+        },
+        "montecarlo": {
+          "chart": {
+            "fanBands": {},
+            "percentiles": {},
+            "type": "line"
+          },
+          "maxWorkers": 2,
+          "outcomeTypes": {
+            "almostFailed": {
+              "color": "amber-lighten-1",
+              "icon": "mdi-check",
+              "name": "Barely Made It",
+              "order": 2,
+              "type": "success",
+              "value": 50
+            },
+            "comfortable": {
+              "color": "blue-lighten-1",
+              "icon": "mdi-check",
+              "name": "Comfortable",
+              "order": 1,
+              "type": "success"
+            },
+            "failedEarly": {
+              "color": "red-darken-3",
+              "icon": "mdi-close",
+              "name": "Failed Early",
+              "order": 5,
+              "type": "failure",
+              "value": 40
+            },
+            "failedLate": {
+              "color": "deep-orange-lighten-2",
+              "icon": "mdi-close",
+              "name": "Almost Made It",
+              "order": 3,
+              "type": "failure",
+              "value": 80
+            },
+            "failedMid": {
+              "color": "red-lighten-1",
+              "icon": "mdi-close",
+              "name": "Failed in the Middle",
+              "order": 4,
+              "type": "failure"
+            },
+            "largeSurplus": {
+              "color": "teal-lighten-1",
+              "icon": "mdi-check",
+              "name": "Large Surplus",
+              "order": 0,
+              "type": "success",
+              "value": 300
+            },
+            "unknown": {
+              "color": "grey-lighten-1",
+              "description": "Not started.",
+              "icon": "mdi-circle-small",
+              "name": "Unknown",
+              "order": 6,
+              "type": "unknown"
+            }
+          },
+          "percentileRange": "standard",
+          "successRates": [
+            {
+              "color": "red-lighten-1",
+              "icon": "mdi-close",
+              "name": "Non-Viable",
+              "value": 25
+            },
+            {
+              "color": "deep-orange-lighten-2",
+              "icon": "mdi-weather-lightning",
+              "name": "Concerning",
+              "value": 40
+            },
+            {
+              "color": "amber-lighten-1",
+              "icon": "mdi-dice-6",
+              "name": "Risky",
+              "value": 60
+            },
+            {
+              "color": "light-green-lighten-1",
+              "icon": "mdi-star-half-full",
+              "name": "Fair",
+              "value": 80
+            },
+            {
+              "color": "teal-lighten-1",
+              "icon": "mdi-thumb-up",
+              "name": "Good",
+              "value": 90
+            },
+            {
+              "color": "light-blue-lighten-1",
+              "icon": "mdi-sparkles",
+              "name": "Excellent",
+              "value": 100
+            }
+          ],
+          "view": "default"
+        },
+        "plan": {
+          "activeId": "163a616f-a80b-4a4f-a3af-322e51e90038",
+          "alignment": {
+            "type": "calendar"
+          },
+          "baselineId": "163a616f-a80b-4a4f-a3af-322e51e90038",
+          "tabs": {
+            "pinned": true
+          }
+        },
+        "plots": {
+          "animation": "default",
+          "chartHeightModifier": 0,
+          "completionLabels": "age",
+          "curves": true,
+          "dashboardSiPrefixes": true,
+          "estate": {
+            "detail": "categorized"
+          },
+          "eventStackSize": 5,
+          "gradientFill": true,
+          "grid": "h-dashed",
+          "individual": {
+            "accountAllocations": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "balanceSheet": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "balanceSheetAccounts": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "cashFlow": {
+              "mode": "plot",
+              "type": "bar"
+            },
+            "changeInNetWorth": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "contributions": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "contributionsAndWithdrawals": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "customTable": {
+              "hidden": {
+                "run-metric:expenses": true,
+                "run-metric:income": true,
+                "run-metric:liquidNetWorth": true
+              },
+              "mode": "table",
+              "runMetrics": [
+                {
+                  "key": "expenses"
+                },
+                {
+                  "key": "income"
+                },
+                {
+                  "key": "liquidNetWorth"
+                },
+                {
+                  "key": "netWorth"
+                }
+              ],
+              "type": "line"
+            },
+            "discretionarySpendingByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "drawdownByModule": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "essentialSpendingByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "expensesByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "flexSpendingByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "flowFunding": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "goalHeatmap": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularChangeInNetWorth": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularContributions": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularContributionsAndWithdrawals": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularDebtPayments": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularExpenses": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularFlowFunding": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularSpending": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularTaxes": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "granularTransfers": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "incomeByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "incomeBySource": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "incomeTable": {
+              "mode": "table",
+              "type": "line"
+            },
+            "investableAssets": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "investableAssetsByAccount": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "investableAssetsByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "investmentAllocations": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "investmentAllocationsBalance": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "investmentReturnsByAccount": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "investmentReturnsByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "investmentReturnsTable": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "liquidAssets": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "liquidAssetsByAccount": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "liquidAssetsByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "liquidNetWorth": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "lnwByAccount": {
+              "mode": "plot",
+              "type": "stacked-line"
+            },
+            "lnwByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "localTaxableIncomeByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "localTaxableIncomeBySource": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "netLegacyAccounts": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "netLegacyLine": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "netLegacyStacked": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "netWorth": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "nonTaxableIncomeByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "passiveIncomeByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "realAssetEquity": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "savingsRate": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "spendingByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "spendingBySection": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "stackedAccounts": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "stackedAssets": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "stackedLiquid": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "stateTaxableIncomeByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "stateTaxableIncomeBySource": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "subsidies": {
+              "mode": "plot",
+              "type": "line"
+            },
+            "summaryTable": {
+              "mode": "table",
+              "type": "line"
+            },
+            "taxableIncomeByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "taxableIncomeBySource": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "taxesByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "transfers": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "withdrawalsByCategory": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            },
+            "withdrawalsBySource": {
+              "mode": "plot",
+              "type": "stacked-bar"
+            }
+          },
+          "minimal": false,
+          "overlapBars": true,
+          "plotChoice": "netWorth",
+          "roundedBars": true,
+          "sankey": {
+            "colors": "vibrant",
+            "detail": "categorized",
+            "dimming": true,
+            "fullscreen": false,
+            "nodeBorders": false,
+            "roundedBars": true,
+            "yscaler": 1
+          },
+          "selectedPercentiles": {},
+          "showEveryTick": false,
+          "showFinancedAssetsAsDebt": true,
+          "showIcons": "all",
+          "siPrefixes": true,
+          "siTrailingZeros": false,
+          "solidStackedFill": true,
+          "startAtZero": false,
+          "summarySiPrefixes": false,
+          "thickBars": true,
+          "tooltipSiPrefixes": false,
+          "trialChartType": "bar",
+          "tryToFillCanvas": true,
+          "view": "next 20",
+          "xlabels": "age",
+          "yMirror": true,
+          "yscale": "linear"
+        },
+        "plugins": {
+          "apiKey": "dd08c474-0979-42ec-9613-56c28bcea3ad",
+          "enabled": true
+        },
+        "pro": {
+          "itemsPerPage": 10
+        },
+        "schema": 5,
+        "seenRebrand": false,
+        "seenVersion": "5.0.0",
+        "spending": {
+          "consumerDebtPrincipal": true,
+          "mortgage": true,
+          "mortgagePrincipal": true,
+          "taxes": false
+        },
+        "storageChoice": "cloud",
+        "summary": {
+          "aggregation": {
+            "expenses": false
+          },
+          "density": "cozy",
+          "hidden": {},
+          "metricOrder": {},
+          "rearrange": false,
+          "showAll": false,
+          "xscaler": 0
+        },
+        "tables": {
+          "chart": {
+            "heightPercent": 30,
+            "visible": true
+          },
+          "tableChoice": "customTable",
+          "yearIndexFormat": "year"
+        },
+        "taxCenter": {
+          "jurisdiction": "all",
+          "metricMode": "total",
+          "plots": {
+            "granular": false,
+            "income": "incomeTypes",
+            "rates": "marginalRates"
+          },
+          "selectedMetrics": [
+            "netWorth",
+            "effectiveTaxRate",
+            "wr",
+            "taxes"
+          ],
+          "table": {
+            "selectedMetrics": [
+              "netWorth",
+              "liquidNetWorth",
+              "effectiveTaxRate",
+              "tax",
+              "savingsRate",
+              "wr",
+              "ewPenalties"
+            ]
+          }
+        },
+        "theme": "offworld",
+        "timeZone": "America/Chicago",
+        "tours": {
+          "finished": [
+            "welcome",
+            "plan"
+          ]
+        }
+      }
+    },
+    "exportedAt": 1796242318107,
+    "schema": 1
+  },
+  "hasV5Methods": true,
+  "meta": null,
+  "planKeys": null,
+  "seenVersion": null,
+  "settingsSchema": null,
+  "todayKeys": [],
+  "todaySchema": null
+}
