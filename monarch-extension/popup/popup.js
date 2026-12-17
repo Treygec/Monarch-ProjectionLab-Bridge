@@ -1144,7 +1144,13 @@ function correctPlField(plId, storedField) {
   if (plId.endsWith('__initialValue')) plId = plId.slice(0, -'__initialValue'.length) + '__purchasePrice';
   if (plId.endsWith('__purchasePrice')) return 'purchasePrice';
   const acct = S.plAccounts.find(a => a.id === plId);
-  if (acct) return acct.writeField;  // always trust live PL account data over stored value
+  if (acct) {
+    // PR3 fix: assets have multiple valid write fields (value/purchasePrice/loan
+    // balance) — never override the user's explicit stored choice. Non-asset
+    // accounts have a deterministic write field, so trust live PL data.
+    if (acct.category === 'asset') return storedField || acct.writeField;
+    return acct.writeField;
+  }
   return storedField;                // fall back to stored if PL not loaded
 }
 
@@ -3697,7 +3703,7 @@ function buildSyncPlan() {
       const total   = sources.reduce((s, a) => s + (a.balance || 0), 0);
       const plAcct  = S.plAccounts.find(p => p.id === g.plId);
       const plLabel = plAcct ? (plAcct.subLabel ? `${plAcct.name} → ${plAcct.subLabel}` : plAcct.name) : g.plRealId;
-      const mergeField = correctPlField(g.plRealId, g.plField);
+      const mergeField = correctPlField(g.plId, g.plField);
       syncPlan.push({
         type: 'merge', plRealId: g.plRealId, plField: mergeField, plLabel,
         plCategory: plAcct?.category || null,
@@ -3713,7 +3719,7 @@ function buildSyncPlan() {
     const plAcct = S.plAccounts.find(p => p.id === mapping.plId);
     if (!ma) continue;
     const plLabel = plAcct ? (plAcct.subLabel ? `${plAcct.name} → ${plAcct.subLabel}` : plAcct.name) : mapping.plRealId;
-    const correctedField = correctPlField(mapping.plRealId, mapping.plField);
+    const correctedField = correctPlField(mapping.plId, mapping.plField);
     syncPlan.push({
       type: 'single', plRealId: mapping.plRealId, plField: correctedField, plLabel,
       plCategory: plAcct?.category || null,
