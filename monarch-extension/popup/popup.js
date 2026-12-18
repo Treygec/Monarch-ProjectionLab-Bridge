@@ -4006,7 +4006,8 @@ function buildSyncPlan() {
         newExpenseId, newExpenseName, newFrequency, newExpType, newExpTypeParams,
         plLabel:        `${planName} → ${expName}${(createIfMissing || isNewExp) ? ' (new)' : ''}`,
         warnText:       warn || null,
-        monarchNames:   [g.name],
+        monarchNames:   g.categoryIds.map(cid => S.monarchBudgets.find(b => b.categoryId === cid)?.categoryName)
+                        .filter(Boolean),
         writeAmount:    syncAmount,
         displayAmount:  fmt(syncAmount) + freqLabel,
         status:         'pending',
