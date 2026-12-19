@@ -580,8 +580,11 @@ async function handle(msg) {
 
           const createdIds = [];
           for (const a of newAccounts) {
-            const note = (a.monarchNames && a.monarchNames.length)
-              ? { notes: 'Monarch: ' + a.monarchNames.join(' + ') } : {};
+            const legacyBody = (typeof a.monarchNote === 'string' && a.monarchNote.trim())
+              ? a.monarchNote.trim()
+              : (a.monarchNames && a.monarchNames.length ? a.monarchNames.join(' + ') : null);
+            const note = legacyBody
+              ? { notes: '--- Monarch ---\n' + legacyBody + '\n--- End Monarch ---', hasNotes: true } : {};
             const cat = a.plCategory;
             if (cat === 'savings') {
               const obj = { id: crypto.randomUUID(), name: a.name, kind: 'account', type: 'savings', balance: a.balance ?? 0, owner: 'me', icon: 'mdi-piggy-bank', order: nextOrder++, ...note };
@@ -844,9 +847,12 @@ async function handle(msg) {
         const MONARCH_S = '--- Monarch ---';
         const MONARCH_E = '--- End Monarch ---';
 
-        function applyExpenseNotes(event, monarchNames) {
-          if (!monarchNames || !monarchNames.length) return;
-          const block    = MONARCH_S + '\n' + monarchNames.join(' + ') + '\n' + MONARCH_E;
+        function applyExpenseNotes(event, monarchNames, noteBody) {
+          if (noteBody == null && (!monarchNames || !monarchNames.length)) return;
+          const body     = (typeof noteBody === 'string' && noteBody.trim())
+            ? noteBody.trim()
+            : monarchNames.join(' + ');
+          const block    = MONARCH_S + '\n' + body + '\n' + MONARCH_E;
           const existing = (event.notes || '').replace(/\n?--- Monarch ---[\s\S]*?--- End Monarch ---\n?/g, '').trimEnd();
           event.notes    = existing ? existing + '\n\n' + block : block;
           event.hasNotes = true;
@@ -860,7 +866,7 @@ async function handle(msg) {
         let expUpdated = 0;
         if (expenseUpdates && expenseUpdates.length) {
           // Pass 0: create brand-new expenses
-          for (const { planId, expenseId, newExpenseId, newExpenseName, newFrequency, newExpType, newExpTypeParams, amount, writeField, monarchNames } of expenseUpdates) {
+          for (const { planId, expenseId, newExpenseId, newExpenseName, newFrequency, newExpType, newExpTypeParams, amount, writeField, monarchNames, monarchNote } of expenseUpdates) {
             if (expenseId !== '__CREATE_NEW__') continue;
             const targetPlan = (plans || []).find(p => p.id === planId);
             if (!targetPlan) continue;
@@ -883,23 +889,23 @@ async function handle(msg) {
               default: event = { id: newExpenseId, name: newExpenseName, title: expType === 'dependent-support' ? 'Dependent Support' : 'Living Expenses', type: expType === 'dependent-support' ? 'dependent-support' : 'living-expenses', frequency: freq, frequencyChoices: true, planPath: 'expenses', amount, amountType: 'today$', spendingType: 'essential', yearlyChange: baseYearlyChange(expType), icon: 'mdi-home-city', color: 'blue-lighten-1', owner: 'me', key: Math.random(), start: { type: 'keyword', value: 'beforeCurrentYear' }, end: { modifier: 'include', type: 'keyword', value: 'endOfPlan' } };
             }
             targetPlan.expenses.events.push(event);
-            applyExpenseNotes(event, monarchNames);
+            applyExpenseNotes(event, monarchNames, monarchNote);
             expUpdated++;
           }
 
           // Pass 1: update existing expenses
-          for (const { planId, expenseId, amount, writeField, monarchNames } of expenseUpdates) {
+          for (const { planId, expenseId, amount, writeField, monarchNames, monarchNote } of expenseUpdates) {
             if (expenseId === '__CREATE_NEW__') continue;
             const plan  = (plans || []).find(p => p.id === planId);
             const event = plan?.expenses?.events?.find(e => e.id === expenseId);
             if (!event) continue;
             event[writeField || 'amount'] = amount;
-            applyExpenseNotes(event, monarchNames);
+            applyExpenseNotes(event, monarchNames, monarchNote);
             expUpdated++;
           }
 
           // Pass 2: createIfMissing — clone into plans that don't have the expense yet
-          for (const { planId, expenseId, createIfMissing, amount, writeField, monarchNames } of expenseUpdates) {
+          for (const { planId, expenseId, createIfMissing, amount, writeField, monarchNames, monarchNote } of expenseUpdates) {
             if (!createIfMissing || expenseId === '__CREATE_NEW__') continue;
             const targetPlan = (plans || []).find(p => p.id === planId);
             if (!targetPlan) continue;
@@ -907,7 +913,7 @@ async function handle(msg) {
             if (!targetPlan.expenses.events) targetPlan.expenses.events = [];
             const fieldToWrite = writeField || 'amount';
             const existingEvent = targetPlan.expenses.events.find(e => e.id === expenseId);
-            if (existingEvent) { existingEvent[fieldToWrite] = amount; applyExpenseNotes(existingEvent, monarchNames); expUpdated++; continue; }
+            if (existingEvent) { existingEvent[fieldToWrite] = amount; applyExpenseNotes(existingEvent, monarchNames, monarchNote); expUpdated++; continue; }
             let sourceEvent = null;
             for (const plan of (plans || [])) {
               sourceEvent = plan.expenses?.events?.find(e => e.id === expenseId);
@@ -916,7 +922,7 @@ async function handle(msg) {
             if (!sourceEvent) continue;
             const cloned = JSON.parse(JSON.stringify(sourceEvent));
             cloned[fieldToWrite] = amount;
-            applyExpenseNotes(cloned, monarchNames);
+            applyExpenseNotes(cloned, monarchNames, monarchNote);
             targetPlan.expenses.events.push(cloned);
             expUpdated++;
           }

@@ -1012,6 +1012,25 @@ function extractPLExpenses(exportData) {
 //   once:     amount, but a monthly budget can't meaningfully map to a one-time expense
 //   yearly:   amount, converted monthly→yearly
 //   monthly:  amount, 1:1
+// ── Monarch note body builder ────────────────────────────────
+// One line per source: `Name: $amount[/mo]`, plus a `Total:` line when more
+// than one source carries amounts (skippable via item.noteTotal === false for
+// multi-field asset merges whose lines are different fields, not summands).
+function buildMonarchNoteBody(item) {
+  const unit = item.amountUnit || '';
+  const srcs = (item.noteSources && item.noteSources.length)
+    ? item.noteSources
+    : (item.monarchNames || []).map(n => ({ name: n, amount: null }));
+  const lines = srcs.map(s =>
+    (s.amount != null && isFinite(s.amount)) ? `${s.name}: ${fmt(s.amount)}${unit}` : s.name);
+  const withAmounts = srcs.filter(s => s.amount != null && isFinite(s.amount));
+  if (withAmounts.length > 1 && item.noteTotal !== false) {
+    const total = withAmounts.reduce((s, e) => s + (e.amount || 0), 0);
+    lines.push(`Total: ${fmt(total)}${unit}`);
+  }
+  return lines.join('\n');
+}
+
 function computeBudgetSync(expDef, monarchMonthlyAmount) {
   if (!expDef) return { writeField: 'amount', syncAmount: monarchMonthlyAmount, freqLabel: '/mo', warn: null };
 
@@ -3863,6 +3882,7 @@ function buildSyncPlan() {
       type: 'create', monarchId, plCategory: creation.plCategory, plType: creation.plType,
       plLabel: `${creation.name} (new ${CATEGORY_LABELS[creation.plCategory]})`,
       monarchNames: [ma.name], writeAmount: creation.balance,
+      noteSources: [{ name: ma.name, amount: creation.balance || 0 }],
       name: creation.name, status: 'pending',
     });
   }
@@ -3884,6 +3904,11 @@ function buildSyncPlan() {
           fieldMappings: g.fieldMappings,
           plLabel:       `${g.pendingCreate.name} (new ${CATEGORY_LABELS[g.pendingCreate.plCategory]})`,
           monarchNames,
+          noteSources:  g.fieldMappings.map(fm => {
+            const ma2 = S.monarchAccounts.find(ac => ac.id === fm.monarchId);
+            return { name: ma2 ? ma2.name : fm.monarchId, amount: fm.balance || 0 };
+          }),
+          noteTotal: false,
           writeAmount:   g.fieldMappings.reduce((s, fm) => s + (fm.balance || 0), 0),
           status:        'pending',
         });
@@ -3898,6 +3923,7 @@ function buildSyncPlan() {
           monarchIds:    g.monarchIds,
           plLabel:       `${g.pendingCreate.name} (new ${CATEGORY_LABELS[g.pendingCreate.plCategory]})`,
           monarchNames:  sources.map(a => a.name),
+          noteSources:  sources.map(a => ({ name: a.name, amount: a.balance || 0 })),
           writeAmount:   total,
           status:        'pending',
         });
@@ -3922,6 +3948,11 @@ function buildSyncPlan() {
           plLabel:       plName,
           plCategory:    'asset',
           monarchNames,
+          noteSources:  g.fieldMappings.map(fm => {
+            const ma2 = S.monarchAccounts.find(ac => ac.id === fm.monarchId);
+            return { name: ma2 ? ma2.name : fm.monarchId, amount: fm.balance || 0 };
+          }),
+          noteTotal: false,
           writeAmount:   g.fieldMappings.reduce((s, fm) => s + (fm.balance || 0), 0),
           status:        'pending',
         });
@@ -3939,7 +3970,7 @@ function buildSyncPlan() {
       syncPlan.push({
         type: 'merge', plRealId: g.plRealId, plField: mergeField, plLabel,
         plCategory: plAcct?.category || null,
-        monarchNames: sources.map(a => a.name), writeAmount: total, status: 'pending',
+        monarchNames: sources.map(a => a.name), noteSources: sources.map(a => ({ name: a.name, amount: a.balance || 0 })), writeAmount: total, status: 'pending',
       });
     }
   }
@@ -3960,6 +3991,7 @@ function buildSyncPlan() {
         type: 'single', plRealId: sp.plRealId, plField: correctedField, plLabel,
         plCategory: plAcct?.category || null,
         monarchNames: [`${ma.name} (${pct}%)`], writeAmount, status: 'pending',
+        noteSources: [{ name: ma.name, amount: writeAmount }],
         isSplit: true, splitPercentage: pct,
       });
     }
@@ -3977,6 +4009,7 @@ function buildSyncPlan() {
       type: 'single', plRealId: mapping.plRealId, plField: correctedField, plLabel,
       plCategory: plAcct?.category || null,
       monarchNames: [ma.name], writeAmount: ma.balance, status: 'pending',
+      noteSources: [{ name: ma.name, amount: ma.balance || 0 }],
     });
   }
 
@@ -4008,6 +4041,11 @@ function buildSyncPlan() {
         warnText:       warn || null,
         monarchNames:   g.categoryIds.map(cid => S.monarchBudgets.find(b => b.categoryId === cid)?.categoryName)
                         .filter(Boolean),
+        noteSources:    g.categoryIds.map(cid => {
+          const b = S.monarchBudgets.find(x => x.categoryId === cid);
+          return b ? { name: b.categoryName, amount: resolveMonarchAmount(b, getGroupCategoryOverride(g, cid)) } : null;
+        }).filter(Boolean),
+        amountUnit:     '/mo',
         writeAmount:    syncAmount,
         displayAmount:  fmt(syncAmount) + freqLabel,
         status:         'pending',
@@ -4040,6 +4078,8 @@ function buildSyncPlan() {
         plLabel:       `${planName} → ${expName}${(createIfMissing || isNewExp) ? ' (new)' : ''}`,
         warnText:      warn || null,
         monarchNames:  [budget.categoryName],
+        noteSources:   [{ name: budget.categoryName, amount: resolveMonarchAmount(budget, catOverride) }],
+        amountUnit:    '/mo',
         writeAmount:   syncAmount,
         displayAmount: fmt(syncAmount) + freqLabel,
         status:        'pending',
@@ -4153,6 +4193,7 @@ async function runSync() {
         paymentStatus: item.paymentStatus || null,
         manualValues:  item.manualValues  || {},
         monarchNames:  S.settings.writeNotes !== false ? item.monarchNames : [],
+        monarchNote:   S.settings.writeNotes !== false ? buildMonarchNoteBody(item) : null,
       });
     }
 
@@ -4177,6 +4218,7 @@ async function runSync() {
           paymentStatus: pc.paymentStatus || 'financed',
           manualValues:  pc.manualValues  || {},
           monarchNames:  mergeMonarchNames,
+          monarchNote:   S.settings.writeNotes !== false ? buildMonarchNoteBody(item) : null,
         });
       } else {
         // create-merge-single
@@ -4195,6 +4237,7 @@ async function runSync() {
           plType:       pc.plType,
           writeField,
           monarchNames:  sources.map(a => a.name),
+          monarchNote:   S.settings.writeNotes !== false ? buildMonarchNoteBody(item) : null,
         });
       }
     }
@@ -4391,7 +4434,7 @@ async function runSync() {
   if (S.settings.writeNotes !== false) {
     for (const item of syncPlan) {
       if (item.status === 'done' && item.monarchNames?.length && item.plRealId) {
-        notesMap[item.plRealId] = item.monarchNames.join(' + ');
+        notesMap[item.plRealId] = buildMonarchNoteBody(item);
       }
     }
   }
@@ -4409,6 +4452,7 @@ async function runSync() {
     newExpType:       i.newExpType || 'living-expenses',
     newExpTypeParams: i.newExpTypeParams || {},
     monarchNames:     S.settings.writeNotes !== false ? (i.monarchNames || []) : [],
+    monarchNote:      S.settings.writeNotes !== false ? buildMonarchNoteBody(i) : null,
   }));
 
   const needsSyncAll = allAccountUpdates.length || Object.keys(notesMap).length || allExpenseUpdates.length;
