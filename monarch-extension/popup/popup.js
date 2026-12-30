@@ -4094,34 +4094,7 @@ function setupSync() {
   }
 
   // Push controls
-  const onPushMonthChange = async () => {
-    const m = byId('budgetPushMonth')?.value;
-    if (!m) { S.pushMonthPlan = null; renderPushPreview(); return; }
-    S.pushMonthPlan = null;
-    setPushStatus('');
-    renderPushPreview();
-    try {
-      const res = await msg('FETCH_MONARCH_BUDGET_MONTH', { startMonth: m + '-01', endMonth: m + '-28' });
-      if (res == null) {
-        throw new Error('Extension background is stale (it did not answer). Close this popup, reopen it, then re-pick the month.');
-      }
-      if (res.error) throw new Error('Monarch month data failed: ' + res.error);
-      const planMap = { __fetched: true };
-      (res.budgets || []).forEach(b => {
-        const mmRow = (b.monthlyAmounts || []).find(x => (x.month || '').startsWith(m));
-        planMap[b.categoryId] = (mmRow && mmRow.plannedCashFlowAmount != null) ? mmRow.plannedCashFlowAmount : null;
-      });
-      if (Object.keys(planMap).length < 2) {
-        throw new Error('No budget lines returned for ' + m + ' — check the Monarch lane (Setup tab) and re-pick the month.');
-      }
-      S.pushMonthPlan = planMap;
-    } catch (fErr) {
-      S.pushMonthPlan = null;
-      setPushStatus('⚠ ' + (fErr?.message || 'Could not load Monarch data for the target month'), 'err');
-    }
-    renderPushPreview();
-  };
-  byId('budgetPushMonth')?.addEventListener('change', onPushMonthChange);
+  byId('budgetPushMonth')?.addEventListener('change', refreshPushMonthData);
   byId('budgetPushMode')?.addEventListener('change', renderPushPreview);
   byId('budgetPushShowAll')?.addEventListener('change', renderPushPreview);
   byId('budgetPushGoBtn')?.addEventListener('click', runBudgetPush);
@@ -4149,6 +4122,36 @@ function setupSync() {
 // ── Reverse budget push (Monarch planned values, API-only) ───────────
 const PUSH_MODE_THIS_MONTH = 'this-month';
 const PUSH_MODE_FUTURE     = 'this-month-and-future';
+
+// Reload Monarch's planned values for the push target month (module scope so the
+// push success path and the month-change listener share one implementation).
+async function refreshPushMonthData() {
+  const m = byId('budgetPushMonth')?.value;
+  if (!m) { S.pushMonthPlan = null; renderPushPreview(); return; }
+  S.pushMonthPlan = null;
+  setPushStatus('');
+  renderPushPreview();
+  try {
+    const res = await msg('FETCH_MONARCH_BUDGET_MONTH', { startMonth: m + '-01', endMonth: m + '-28' });
+    if (res == null) {
+      throw new Error('Extension background is stale (it did not answer). Close this popup, reopen it, then re-pick the month.');
+    }
+    if (res.error) throw new Error('Monarch month data failed: ' + res.error);
+    const planMap = { __fetched: true };
+    (res.budgets || []).forEach(b => {
+      const mmRow = (b.monthlyAmounts || []).find(x => (x.month || '').startsWith(m));
+      planMap[b.categoryId] = (mmRow && mmRow.plannedCashFlowAmount != null) ? mmRow.plannedCashFlowAmount : null;
+    });
+    if (Object.keys(planMap).length < 2) {
+      throw new Error('No budget lines returned for ' + m + ' — check the Monarch lane (Setup tab) and re-pick the month.');
+    }
+    S.pushMonthPlan = planMap;
+  } catch (fErr) {
+    S.pushMonthPlan = null;
+    setPushStatus('⚠ ' + (fErr?.message || 'Could not load Monarch data for the target month'), 'err');
+  }
+  renderPushPreview();
+}
 
 // Category-group info for group-level pushes.
 // Returns {gid, count, total, ids}; gid null when the lanes never send group ids.
@@ -4249,7 +4252,7 @@ function _buildPushItems() {
           const b = S.monarchBudgets.find(x => x.categoryId === cid);
           const amt = b ? _pushResolveAmount(cid) : null;
           if (b && amt != null && _pushRowChanged(cid, amt)) {
-            items.push({ categoryId: cid, categoryName: b.categoryName, amount: amt });
+            items.push({ categoryId: cid, categoryName: b.categoryName, amount: amt, current: _pushCurrentFor(cid) });
           }
         }
       }
@@ -4257,7 +4260,7 @@ function _buildPushItems() {
       const b = S.monarchBudgets.find(x => x.categoryId === sel);
       const amt = b ? _pushResolveAmount(sel) : null;
       if (b && amt != null && _pushRowChanged(sel, amt)) {
-        items.push({ categoryId: sel, categoryName: b.categoryName, amount: amt });
+        items.push({ categoryId: sel, categoryName: b.categoryName, amount: amt, current: _pushCurrentFor(sel) });
       }
     }
   }
@@ -4321,7 +4324,11 @@ function renderPushPreview() {
     }
   }
   if (!parts.length) {
-    wrap.innerHTML = '<div class="empty-state">Nothing mapped yet — map budget categories in the Budgets tab, or add rows with the ⇡ Monarch buttons.</div>';
+    const planFetched = !!(S.pushMonthPlan && S.pushMonthPlan.__fetched);
+    const mapped = sels.length > 0;
+    wrap.innerHTML = mapped && planFetched
+      ? '<div class="empty-state">✓ All caught up — every mapped value matches Monarch\u2019s current plan.</div>'
+      : '<div class="empty-state">Nothing mapped yet — map budget categories in the Budgets tab, or add rows with the ⇡ Monarch buttons.</div>';
     return;
   }
   const writeItems = _buildPushItems();
@@ -4349,17 +4356,21 @@ async function runBudgetPush() {
   const mode = byId('budgetPushMode')?.value || PUSH_MODE_THIS_MONTH;
   const toFuture = mode === PUSH_MODE_FUTURE;
   const modeLabel = toFuture ? 'this month and all future months' : 'this month only';
-  const FULL = items.map(it =>
-    `• ${it.categoryGroupId ? 'Group ' + it.groupLabel : it.categoryName}: ${fmt(it.amount)}/mo → Monarch (${modeLabel}, from ${month})`);
-  const MAX_LINES = 8;
-  const lines = FULL.length <= MAX_LINES
-    ? FULL.join('\n')
-    : FULL.slice(0, MAX_LINES).join('\n') + `\n… and ${FULL.length - MAX_LINES} more (full list is in the queue above)`;
+  const monthLabel = new Date(month + '-01T00:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const rows = items.map(it => {
+    const name = it.categoryGroupId ? `Group: ${it.groupLabel}` : it.categoryName;
+    let change;
+    if (it.current == null) change = `set to ${fmt(it.amount)}`;
+    else if (Math.abs(it.current - it.amount) < 0.005) change = 'no change';
+    else change = `${fmt(it.current)} → ${fmt(it.amount)}`;
+    return `• ${name}: ${change}`;
+  });
   const ok = await showConfirm('Push budget values to Monarch?',
-    `These planned values will be written to Monarch starting ${month}:\n\n${lines}\n\n` +
-    (toFuture ? 'APPLY TO FUTURE is ON — each value repeats for every following month.' : 'Only the selected month changes.') +
-    '\n\nThis is the LAST step — the button below executes the writes immediately.',
-    `Push ${items.length} to Monarch`);
+    `${items.length} value${items.length === 1 ? '' : 's'} · ${monthLabel}` +
+    (toFuture ? ` · also applies to every month after\n` : '\n') +
+    '\n' + rows.join('\n') + '\n\n' +
+    'This executes immediately when you confirm.',
+    `Push ${items.length} value${items.length === 1 ? '' : 's'}`);
   if (!ok) return;
   const btn = byId('budgetPushGoBtn');
   let sent = 0;
@@ -4386,11 +4397,18 @@ async function runBudgetPush() {
       }
       sent++;
     }
-    setPushStatus(`✓ Pushed ${items.length} value${items.length === 1 ? '' : 's'} to Monarch — refreshing rows from Monarch to confirm…`, 'ok');
     S.budgetPushDisabled = S.budgetPushDisabled.filter(s => !items.some(it =>
       (it.categoryGroupId && s === 'g:' + it.groupLabel) || (!it.categoryGroupId && s === it.categoryId)));
     save();
-    await onPushMonthChange();
+    setPushStatus(`✓ All ${items.length} value${items.length === 1 ? '' : 's'} written to Monarch. Refreshing rows…`, 'ok');
+    try {
+      await refreshPushMonthData();
+    } catch (_) { /* refresh reports its own failure status; never mask a completed push */ }
+    if (S.pushMonthPlan && S.pushMonthPlan.__fetched) {
+      setPushStatus(`✓ Done — ${items.length} value${items.length === 1 ? '' : 's'} written to Monarch. Rows below now reflect Monarch's updated values.`, 'ok');
+    } else {
+      setPushStatus(`✓ Done — ${items.length} value${items.length === 1 ? '' : 's'} written to Monarch. (Row view didn't refresh — re-pick the month to re-verify.)`, 'ok');
+    }
   } catch (e) {
     setPushStatus(`✗ Push failed after ${sent} of ${items.length} writes — ${e?.message || e}`, 'err');
     toast('Push failed — see the status line on the push card', 'err');
