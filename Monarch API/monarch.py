@@ -3,9 +3,19 @@ from contextvars import ContextVar
 from datetime import date, timedelta
 from typing import List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from monarchmoney import MonarchMoney
 from monarchmoney.monarchmoney import RequireMFAException
+
+
+SET_BUDGET_MUTATION = """
+mutation Common_UpdateBudgetItem($input: UpdateOrCreateBudgetItemMutationInput!) {
+  updateOrCreateBudgetItem(input: $input) {
+    budgetItem { id budgetAmount __typename }
+    __typename
+  }
+}
+"""
 from pydantic import BaseModel
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -178,6 +188,62 @@ async def get_institutions():
 async def get_subscription_details():
     return await mm_call(mm.get_subscription_details)
 
+
+
+@app.post("/budget/set")
+async def set_budget_amount(request: Request):
+    """Push a planned budget amount back to Monarch (reverse-budget-push feature).
+
+    Body: {categoryId | categoryIdGroup?, amount, startDate, applyToFuture}
+    Accepts both camelCase (extension/hosted shape) and snake_case keys.
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="JSON body required.")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="JSON body required.")
+    category_id = body.get("categoryId") or body.get("category_id")
+    category_group_id = body.get("categoryGroupId") or body.get("category_group_id")
+    amount = body.get("amount")
+    start_date = body.get("startDate") or body.get("start_date")
+    apply_to_future = bool(body.get("applyToFuture") or body.get("apply_to_future") or False)
+    if (category_id is None) == (category_group_id is None):
+        raise HTTPException(status_code=400, detail="Exactly one of categoryId or categoryGroupId is required.")
+    if not isinstance(amount, (int, float)):
+        raise HTTPException(status_code=400, detail="Numeric 'amount' is required.")
+    if not start_date:
+        raise HTTPException(status_code=400, detail="'startDate' (YYYY-MM-01) is required.")
+
+    _apply_token()
+    variables = {"input": {
+        "startDate": start_date,
+        "timeframe": "month",
+        "categoryId": category_id,
+        "categoryGroupId": category_group_id,
+        "amount": float(amount),
+        "applyToFuture": apply_to_future,
+    }}
+    try:
+        if hasattr(mm, "set_budget_amount"):
+            return await mm.set_budget_amount(
+                amount=float(amount),
+                category_id=category_id,
+                category_group_id=category_group_id,
+                timeframe="month",
+                start_date=start_date,
+                apply_to_future=apply_to_future,
+            )
+        import monarchmoney.monarchmoney as _mmmod
+        return await mm.gql_call(
+            operation="Common_UpdateBudgetItem",
+            graphql_query=_mmmod.gql(SET_BUDGET_MUTATION),
+            variables=variables,
+        )
+    except Exception as e:
+        if any(k in str(e).lower() for k in ("unauthorized", "401", "not authenticated", "not logged in")):
+            raise HTTPException(status_code=401, detail="TOKEN_EXPIRED: Your Monarch session has expired. Re-authenticate.")
+        raise
 
 @app.get("/budgets")
 async def get_budgets(

@@ -20,6 +20,7 @@ const S = {
   budgetMergeGroups:          [], // [{id, name, categoryIds, mappings:[{planId,expenseId,createIfMissing}], sourceOverride}]
   budgetSourceOverrides:      {}, // categoryId → {mode, lookback, aggregation}
   budgetGroupSourceOverrides: {}, // groupName  → {mode, lookback, aggregation}
+  budgetPushSelection:        [], // ['categoryId' | 'g:'+groupName] queued for push-to-Monarch
   plVersionInfo:    null,   // last PL probe result {version, isV5, hasV5Methods, probedAt}
   plApiKey:         '',
   monarchEmail:        '',
@@ -291,6 +292,9 @@ async function loadFromStorage() {
   if (d.budgetMergeGroups)     S.budgetMergeGroups     = d.budgetMergeGroups;
   if (d.budgetSourceOverrides)      S.budgetSourceOverrides      = sanitizeBudgetSourceOverrides(d.budgetSourceOverrides);
   if (d.budgetGroupSourceOverrides) S.budgetGroupSourceOverrides = sanitizeBudgetSourceOverrides(d.budgetGroupSourceOverrides);
+  if (Array.isArray(d.budgetPushSelection)) {
+    S.budgetPushSelection = d.budgetPushSelection.filter(x => typeof x === 'string');
+  }
 
   byId('plApiKey').value         = S.plApiKey;
   byId('monarchEmail').value     = S.monarchEmail;
@@ -314,6 +318,7 @@ async function save() {
     budgetMergeGroups: S.budgetMergeGroups,
     budgetSourceOverrides: S.budgetSourceOverrides,
     budgetGroupSourceOverrides: S.budgetGroupSourceOverrides,
+    budgetPushSelection: S.budgetPushSelection,
   }});
 }
 
@@ -3581,6 +3586,7 @@ function renderBudgetMapping() {
       <div class="budget-row-header">
         <span class="budget-source-name">${esc(b.categoryName)}</span>
         <span class="budget-source-amount">${fmt(resolvedAmount)}<span style="color:var(--txt3);font-size:10px;margin-left:3px">${srcLabel}</span></span>
+        <button class="btn btn-sm btn-ghost budget-push-btn" data-cid="${esc(b.categoryId)}" data-gname="" title="Queue this category for Push to Monarch (Sync tab)">⇡ Monarch</button>
       </div>
       ${sourceControlsHtml}
       ${targets.length ? `<div class="budget-targets">${targetsHtml}</div>` : ''}
@@ -3622,6 +3628,7 @@ function renderBudgetMapping() {
       <div class="budget-group-header">
         <span class="budget-group-name">${esc(groupName)}</span>
         ${grpInlineControls}
+        <button class="btn btn-sm btn-ghost budget-push-btn" data-gname="${esc(groupName)}" data-cid="" title="Queue this whole group for Push to Monarch (Sync tab)">⇡ Monarch</button>
         <label class="budget-group-src-toggle" title="Apply one source setting to this entire group">
           <input type="checkbox" class="bgt-group-toggle" data-group="${esc(groupName)}" ${grpActive ? 'checked' : ''}/>
           <span>Group source</span>
@@ -3851,6 +3858,39 @@ function setupSync() {
     if (disabled) byId('floatingPushBar').classList.add('hidden');
   });
   observer.observe(byId('runSyncBtn'), { attributes: true, attributeFilter: ['disabled'] });
+  // Reverse budget push: selection buttons (budget lists → Sync tab push list)
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.budget-push-btn');
+    if (!btn) return;
+    const cid = btn.dataset.cid || '';
+    const gname = btn.dataset.gname || '';
+    const sel = gname ? 'g:' + gname : cid;
+    if (!sel || S.budgetPushSelection.includes(sel)) return;
+    S.budgetPushSelection.push(sel);
+    await save();
+    renderPushPreview();
+  });
+
+  // Push preview row removal
+  const pushList = byId('budgetPushPreview');
+  if (pushList) {
+    pushList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.push-remove-btn');
+      if (!btn) return;
+      S.budgetPushSelection = S.budgetPushSelection.filter(s => s !== btn.dataset.sel);
+      await save();
+      renderPushPreview();
+    });
+  }
+
+  // Push controls
+  byId('budgetPushGoBtn')?.addEventListener('click', runBudgetPush);
+  byId('budgetPushClearBtn')?.addEventListener('click', async () => {
+    S.budgetPushSelection = [];
+    await save();
+    renderPushPreview();
+  });
+
 
   // Show floating push bar when sync list has scrolled past the legend
   const syncPreviewEl = byId('syncPreviewList');
@@ -3862,6 +3902,107 @@ function setupSync() {
   }, { passive: true });
   // Also update MutationObserver to sync disabled AND hidden state
   // (handled below by updating the existing observer)
+}
+
+// ── Reverse budget push (Monarch planned values, API-only) ───────────
+const PUSH_MODE_THIS_MONTH = 'this-month';
+const PUSH_MODE_FUTURE     = 'this-month-and-future';
+
+// Category-group info for group-level pushes.
+// Returns {gid, count, total, ids}; gid null when the lanes never send group ids.
+function _pushMonarchGroupInfo(groupName) {
+  const ids = (S.budgetMergeGroups.find(g => g.label === groupName)?.categoryIds)
+    || S.monarchBudgets.filter(b => (b.groupName || 'Other') === groupName).map(b => b.categoryId);
+  const cats  = ids.map(cid => S.monarchBudgets.find(b => b.categoryId === cid)).filter(Boolean);
+  const first = cats[0] || {};
+  const gid   = first.categoryGroupId || (first.group && first.group.id) || null;
+  const total = cats.reduce((s, b) => s + (resolveMonarchAmount(b, getEffectiveBudgetOverride(b.categoryId)) || 0), 0);
+  return { gid, count: cats.length, total, ids };
+}
+
+// Build the write list from the current selection.
+function _buildPushItems() {
+  const items = [];
+  for (const sel of S.budgetPushSelection) {
+    if (sel.startsWith('g:')) {
+      const gn = sel.slice(2);
+      const info = _pushMonarchGroupInfo(gn);
+      if (info.gid) {
+        items.push({ categoryGroupId: info.gid, groupLabel: gn, categoryName: gn, amount: info.total });
+      } else {
+        for (const cid of info.ids) {
+          const b = S.monarchBudgets.find(x => x.categoryId === cid);
+          if (b) items.push({ categoryId: cid, categoryName: b.categoryName,
+            amount: resolveMonarchAmount(b, getEffectiveBudgetOverride(cid)) });
+        }
+      }
+    } else {
+      const b = S.monarchBudgets.find(x => x.categoryId === sel);
+      if (b) items.push({ categoryId: sel, categoryName: b.categoryName,
+        amount: resolveMonarchAmount(b, getEffectiveBudgetOverride(sel)) });
+    }
+  }
+  return items;
+}
+
+function renderPushPreview() {
+  const wrap = byId('budgetPushPreview');
+  if (!wrap) return;
+  const parts = [];
+  for (const sel of S.budgetPushSelection) {
+    if (sel.startsWith('g:')) {
+      const gn = sel.slice(2);
+      const info = _pushMonarchGroupInfo(gn);
+      parts.push(`<div class="push-preview-row"><span>${esc(gn)} <span style="color:var(--txt3)">(group · ${info.count} cat${info.count === 1 ? '' : 's'})</span></span><span><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove">✕</button> ${fmt(info.total)}/mo</span></div>`);
+    } else {
+      const b = S.monarchBudgets.find(x => x.categoryId === sel);
+      if (!b) continue;
+      parts.push(`<div class="push-preview-row"><span>${esc(b.categoryName)}</span><span><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove">✕</button> ${fmt(resolveMonarchAmount(b, getEffectiveBudgetOverride(sel)))}/mo</span></div>`);
+    }
+  }
+  wrap.innerHTML = parts.join('') || '<div class="empty-state">Nothing queued — add rows with the ⇡ Monarch buttons in the Budgets list above.</div>';
+}
+
+async function runBudgetPush() {
+  const month = byId('budgetPushMonth')?.value;
+  if (!month) { toast('Pick a start month first', 'err'); return; }
+  const items = _buildPushItems();
+  if (!items.length) { toast('Nothing queued — add rows with the ⇡ Monarch buttons', 'err'); return; }
+  const mode = byId('budgetPushMode')?.value || PUSH_MODE_THIS_MONTH;
+  const toFuture = mode === PUSH_MODE_FUTURE;
+  const modeLabel = toFuture ? 'this month and all future months' : 'this month only';
+  const lines = items.map(it =>
+    `• ${it.categoryGroupId ? 'Group ' + it.groupLabel : it.categoryName}: ${fmt(it.amount)}/mo → Monarch (${modeLabel}, from ${month})`).join('\n');
+  const ok = await showConfirm('Push budget values to Monarch?',
+    `These planned values will be written to Monarch starting ${month}:\n\n${lines}\n\n` +
+    (toFuture ? 'APPLY TO FUTURE is ON — each value repeats for every following month.' : 'Only the selected month changes.'),
+    `Push ${items.length} to Monarch`);
+  if (!ok) return;
+  const btn = byId('budgetPushGoBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⇡ Pushing…'; }
+  try {
+    for (const it of items) {
+      const res = await msg('MONARCH_PUSH_BUDGET', {
+        categoryId: it.categoryId || null,
+        categoryGroupId: it.categoryGroupId || null,
+        amount: it.amount,
+        startDate: month + '-01',
+        applyToFuture: toFuture,
+      });
+      const pushDetail = res && res.error ? ` — ${res.error}` : '';
+      if (!res || res.ok !== true) {
+        throw new Error('Monarch rejected the write for ' + (it.categoryGroupId ? ('group ' + it.groupLabel) : it.categoryName) + pushDetail);
+      }
+    }
+    toast(`Pushed ${items.length} budget value${items.length === 1 ? '' : 's'} to Monarch ✓`, 'ok');
+    S.budgetPushSelection = [];
+    save();
+    renderPushPreview();
+  } catch (e) {
+    toast('Push failed: ' + (e?.message || e), 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '⇡ Push to Monarch'; }
+  }
 }
 
 function buildSyncPlan() {

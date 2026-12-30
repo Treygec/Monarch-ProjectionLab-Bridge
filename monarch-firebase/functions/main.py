@@ -17,6 +17,7 @@ from api import (  # noqa: F401
     get_tags,
     get_recurring_transactions,
     get_cashflow_summary,
+    set_budget,
 )
 
 # User backup functions (gated by Firebase Auth + active subscription)

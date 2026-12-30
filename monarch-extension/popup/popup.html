@@ -468,6 +468,24 @@
   <div id="floatingPushBar" class="panel-floating-bar hidden">
     <button id="floatingPushBtn" class="btn btn-sm btn-success" disabled>⚡ Push to ProjectionLab</button>
   </div>
+
+  <div class="section" style="border-top:1px solid var(--border)">
+    <h2 class="section-title">Push to Monarch (reverse sync)</h2>
+    <p class="section-hint">Write the planned values you've dialed in here back to Monarch's budgets. Pick a target month per push.</p>
+    <div class="budget-push-bar">
+      <label style="font-size:11px;color:var(--txt3)">Start month</label>
+      <input type="month" id="budgetPushMonth" class="text-input" style="width:140px"/>
+      <select id="budgetPushMode" class="select-input" style="width:auto">
+        <option value="this-month">This month only</option>
+        <option value="this-month-and-future">This month + all following</option>
+      </select>
+    </div>
+    <div id="budgetPushPreview" class="push-preview-list"></div>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px">
+      <button id="budgetPushClearBtn" class="btn btn-sm btn-ghost">Clear</button>
+      <button id="budgetPushGoBtn" class="btn btn-sm btn-success">⇡ Push to Monarch</button>
+    </div>
+  </div>
 </div>
 
 

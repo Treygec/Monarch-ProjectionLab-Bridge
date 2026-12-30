@@ -125,6 +125,52 @@ def _options_response(origin: str) -> https_fn.Response:
 # Endpoints
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# /set_budget — POST planned budget amount to Monarch (reverse-budget-push)
+# ---------------------------------------------------------------------------
+
+@https_fn.on_request(region="us-central1")
+def set_budget(req: https_fn.Request) -> https_fn.Response:
+    origin = req.headers.get("Origin", "*")
+    if req.method == "OPTIONS":
+        return _options_response(origin)
+    token, err = _guard(req)
+    if err:
+        return err
+
+    try:
+        body = req.get_json(silent=True) or {}
+    except Exception:
+        body = {}
+    if not isinstance(body, dict):
+        return _err("JSON body required.", 400, origin)
+
+    category_id = body.get("categoryId")
+    category_group_id = body.get("categoryGroupId")
+    amount = body.get("amount")
+    start_date = body.get("startDate")
+    apply_to_future = bool(body.get("applyToFuture"))
+    if (category_id is None) == (category_group_id is None):
+        return _err("Exactly one of categoryId or categoryGroupId is required.", 400, origin)
+    if not isinstance(amount, (int, float)):
+        return _err("Numeric 'amount' is required.", 400, origin)
+    if not start_date:
+        return _err("'startDate' (YYYY-MM-01) is required.", 400, origin)
+
+    try:
+        result = asyncio.run(monarch_client.set_budget(
+            token,
+            category_id=category_id,
+            category_group_id=category_group_id,
+            amount=float(amount),
+            start_date=start_date,
+            apply_to_future=apply_to_future,
+        ))
+    except Exception as e:
+        return _handle_monarch_error(e, origin)
+    return _ok(result, origin)
+
+
 @https_fn.on_request(region="us-central1")
 def get_accounts(req: https_fn.Request) -> https_fn.Response:
     origin = req.headers.get("Origin", "*")

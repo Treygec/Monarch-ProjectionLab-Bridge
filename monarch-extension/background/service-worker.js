@@ -118,6 +118,7 @@ const FIREBASE_PATH_MAP = {
   '/categories':      '/get_categories',
   '/tags':            '/get_tags',
   '/recurring':       '/get_recurring_transactions',
+  '/budget/set':      '/set_budget',
 };
 
 async function monarchUrl(localPath) {
@@ -1034,6 +1035,35 @@ async function handle(msg) {
         : null;
       if (!budgets) throw new Error('Unexpected budget response: ' + JSON.stringify(body2 ?? '(unparseable)').slice(0, 300));
       return { budgets };
+    }
+
+    // Push a planned budget amount back to Monarch (reverse-budget-push, API-only).
+    case 'MONARCH_PUSH_BUDGET': {
+      const pushBody = {
+        categoryId: msg.categoryId || null,
+        categoryGroupId: msg.categoryGroupId || null,
+        amount: msg.amount,
+        startDate: msg.startDate,
+        applyToFuture: !!msg.applyToFuture,
+      };
+      const pushUrl = await monarchUrl('/budget/set');
+      const pushCtrl = new AbortController();
+      const pushTimer = setTimeout(() => pushCtrl.abort(), 15000);
+      let pushRes;
+      try {
+        pushRes = await fetch(pushUrl, {
+          method: 'POST',
+          headers: { ...(await monarchHeaders()), 'Content-Type': 'application/json' },
+          body: JSON.stringify(pushBody),
+          signal: pushCtrl.signal,
+        });
+      } catch (pErr) {
+        if (pErr.name === 'AbortError') throw new Error('Monarch API timed out after 15s');
+        throw pErr;
+      } finally { clearTimeout(pushTimer); }
+      if (!pushRes.ok) throw new Error(await monarchErrorMessage(pushRes));
+      const pushData = await pushRes.json().catch(() => null);
+      return { ok: true, result: pushData };
     }
 
     // Update expense amounts in PL plans.

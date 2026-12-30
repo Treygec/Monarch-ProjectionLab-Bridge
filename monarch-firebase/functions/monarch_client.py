@@ -174,6 +174,34 @@ query GetAccounts {
 """
 
 
+# ---------------------------------------------------------------------------
+# Budget writes (reverse-budget-push feature)
+# ---------------------------------------------------------------------------
+
+SET_BUDGET_MUTATION = """
+mutation Common_UpdateBudgetItem($input: UpdateOrCreateBudgetItemMutationInput!) {
+  updateOrCreateBudgetItem(input: $input) {
+    budgetItem { id budgetAmount __typename }
+    __typename
+  }
+}
+"""
+
+
+async def set_budget(token: str, *, category_id=None, category_group_id=None,
+                     amount: float = 0.0, start_date: str, apply_to_future: bool = False) -> dict:
+    """Set/clear a planned monthly budget amount in Monarch."""
+    variables = {"input": {
+        "startDate": start_date,
+        "timeframe": "month",
+        "categoryId": category_id,
+        "categoryGroupId": category_group_id,
+        "amount": float(amount),
+        "applyToFuture": bool(apply_to_future),
+    }}
+    return await _gql(SET_BUDGET_MUTATION, variables, token)
+
+
 async def get_accounts(token: str) -> dict:
     """Fetch accounts and flatten from grouped accountTypeSummaries into a flat list."""
     data = await _gql(ACCOUNTS_QUERY, {}, token)

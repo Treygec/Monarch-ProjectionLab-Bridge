@@ -1422,3 +1422,11 @@ input[type=number] { -moz-appearance: textfield; }
   color: var(--green);
   cursor: default;
 }
+
+/* ── Push to Monarch (reverse sync) ── */
+.budget-push-btn { padding: 2px 7px; font-size: 10px; }
+.push-preview-list { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; max-height: 180px; overflow-y: auto; }
+.push-preview-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 3px 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 5px; }
+.push-remove-btn { background: none; border: none; color: var(--txt3); cursor: pointer; font-size: 11px; padding: 0 2px; margin-right: 4px; }
+.push-remove-btn:hover { color: #f66; }
+.budget-push-bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
