@@ -44,6 +44,29 @@ Before anything is written, review every value that will be pushed. Account item
   <img src="docs/screenshots/sync%20preview.png" alt="Sync preview with accounts and budgets" width="700" />
 </p>
 
+### Push to Monarch (Reverse Sync)
+Dial in the planned values you want for your plan, then write them back to Monarch's budgets when you're happy — the bridge now pushes in both directions. The push queue resolves values through the exact same merge groups and source overrides the PL sync uses, so what you see in the mapping UI is exactly what lands in Monarch.
+
+<p align="center">
+  <img src="docs/screenshots/push-to-monarch.png" alt="Push to Monarch queue with per-row toggles" width="700" />
+</p>
+
+---
+
+## Release Notes
+
+### Push to Monarch — reverse budget sync (v2.3.1 → v2.3.8, released 2026-12-30)
+
+The headline feature of this release: write the budget values you've dialed in for your plan back to Monarch.
+
+- **Push to Monarch** — every budget value feeding your PL plan can be written back to Monarch's planned amounts. Pick a start month, then choose **this month only** or **this month + all following months** (both map natively onto Monarch's apply-to-future budget write).
+- **Smart push queue** — rows pre-populate from your budget mappings, resolve through the same merge-group and source overrides as the PL sync, and show **only the values that differ from Monarch's current plan** (a *Show unchanged rows* toggle reveals the rest). Toggle any row off right in the queue.
+- **Fixed $/mo source mode** — pin any category, or an entire merge group, to an exact dollar amount. Amounts are edited inline (no popups), pre-filled with the current resolved value; group-level totals split evenly across members everywhere.
+- **Readable confirmation** — one line per value (`$old → $new`), with the target month and forward-application mode summarized in a single header line. The dialog stays inside the popup at any queue size.
+- **Verified pushes, no guesswork** — a persistent status line counts each write as it lands; the queue auto-refreshes from Monarch after a successful push (rows flip to *no change* only when the value truly landed); stale extension backgrounds are detected with plain-English retry instructions instead of silent dead ends.
+
+**API note:** pushes go through a new `POST /budget/set` endpoint on the Monarch proxy. Self-hosted users: rebuild your proxy after updating (`docker compose up -d --build` inside `Monarch API/`). Hosted users: already live — nothing to do.
+
 ---
 
 ## ProjectionLab Compatibility
