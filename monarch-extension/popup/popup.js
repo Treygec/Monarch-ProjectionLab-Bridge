@@ -558,6 +558,7 @@ function setupSetup() {
         });
         if (budgetPruned > 0) console.info(`[Monarch Bridge] Pruned ${budgetPruned} stale budget category reference(s)`);
       }
+      try { renderPushPreview(); } catch (_) {}
     } catch (budgetErr) {
       // Budget failures are surfaced (status line + console) instead of being
       // silently swallowed — "accounts but no budgets" must be diagnosable.
@@ -1083,11 +1084,18 @@ const VALID_AGGREGATIONS = new Set(['average', 'median']);
 // Sanitize a single override object, returning null if it's not a valid object.
 function sanitizeBudgetSourceOverride(obj) {
   if (!obj || typeof obj !== 'object') return null;
-  const mode = VALID_BUDGET_MODES.has(obj.mode) ? obj.mode : '';
+  const mode = (VALID_BUDGET_MODES.has(obj.mode) || obj.mode === 'fixed') ? obj.mode : '';
   const rawLookback = Number(obj.lookback);
   const lookback = Number.isFinite(rawLookback) ? Math.max(1, Math.min(12, Math.round(rawLookback))) : (mode === 'actual' ? 3 : 1);
   const aggregation = VALID_AGGREGATIONS.has(obj.aggregation) ? obj.aggregation : 'average';
-  return { mode, lookback, aggregation };
+  const out = { mode, lookback, aggregation };
+  if (out.mode === 'fixed') {
+    const amt = Number(obj.amount);
+    out.amount = Number.isFinite(amt) ? Math.round(amt * 100) / 100 : 0;
+    delete out.lookback;
+    delete out.aggregation;
+  }
+  return out;
 }
 
 // Sanitize the full budgetSourceOverrides map loaded from storage.
@@ -1103,10 +1111,15 @@ function sanitizeBudgetSourceOverrides(raw) {
 
 function resolveMonarchAmount(b, override = null) {
   const src = override != null ? override : (S.settings.budgetSource || {});
-  const mode = VALID_BUDGET_MODES.has(src.mode) ? (src.mode || 'planned') : 'planned';
+  const mode = (VALID_BUDGET_MODES.has(src.mode) || src.mode === 'fixed') ? (src.mode || 'planned') : 'planned';
   const months = b.monthlyAmounts || [];
 
   if (!months.length) return b.monthlyAmount ?? 0;
+
+  if (mode === 'fixed') {
+    const amt = Number(src.amount);
+    return Number.isFinite(amt) ? amt : 0;
+  }
 
   if (mode === 'planned') {
     // Default: most-recent month only (lookback = 1). User can override.
@@ -1148,6 +1161,7 @@ function resolveMonarchAmount(b, override = null) {
 function budgetSourceLabel(override = null) {
   const src = override != null ? override : (S.settings.budgetSource || {});
   const mode = src.mode || 'planned';
+  if (mode === 'fixed') return `fixed $${fmt(Number(src.amount) || 0)}/mo`;
   const defaultLookback = mode === 'actual' ? 3 : 1;
   const lookback = src.lookback || defaultLookback;
   const agg = src.aggregation || 'average';
@@ -1162,6 +1176,11 @@ function budgetSourceLabel(override = null) {
 // Respects group.sourceModeAll: true/undefined = use group-level override; false = per-category.
 function getGroupCategoryOverride(g, categoryId) {
   if (g.sourceModeAll === false) return S.budgetSourceOverrides[categoryId] || null;
+  if (g.sourceOverride?.mode === 'fixed' && (g.categoryIds?.length || 0) > 1) {
+    // Group-level fixed = the group TOTAL; split evenly so per-category lines sum to it.
+    const per = Math.round(((g.sourceOverride.amount || 0) / g.categoryIds.length) * 100) / 100;
+    return { mode: 'fixed', amount: per };
+  }
   return g.sourceOverride || null;
 }
 
@@ -2423,13 +2442,15 @@ function setupBudgetMergeBuilderDelegation() {
   // Global source mode toggle
   byId('budgetMergeSourceMode').addEventListener('change', () => {
     const mv = byId('budgetMergeSourceMode').value;
-    byId('budgetMergeActualOpts').classList.toggle('hidden', !mv);
-    if (mv) {
+    byId('budgetMergeActualOpts').classList.toggle('hidden', !mv || mv === 'fixed');
+    byId('budgetMergeFixedAmount')?.classList.toggle('hidden', mv !== 'fixed');
+    if (mv && mv !== 'fixed') {
       byId('budgetMergeLookback').value = mv === 'actual' ? 3 : 1;
       byId('budgetMergeAggSel').value   = 'average';
     }
     updateBudgetMergeTotal();
   });
+  byId('budgetMergeFixedAmount')?.addEventListener('input', updateBudgetMergeTotal);
   byId('budgetMergeLookback').addEventListener('change', () => {
     const el = byId('budgetMergeLookback');
     el.value = Math.max(1, Math.min(12, parseInt(el.value, 10) || 1));
@@ -2446,14 +2467,19 @@ function setupBudgetMergeBuilderDelegation() {
       const cid = rowModeEl.dataset.cid;
       const mode = rowModeEl.value;
       const row = rowModeEl.closest('.bgt-cat-item');
-      if (row) row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode);
+      if (row) row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode || mode === 'fixed');
       if (!mode) { delete S.budgetSourceOverrides[cid]; }
+      else if (mode === 'fixed') {
+        const amt = prompt('Fixed monthly amount for this category:', '0');
+        const a = Number(amt);
+        S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+      }
       else {
         const existing = S.budgetSourceOverrides[cid] || {};
         const defaultLb = mode === 'actual' ? 3 : 1;
         S.budgetSourceOverrides[cid] = { ...existing, mode, lookback: existing.lookback ?? defaultLb };
       }
-      await save(); updateBudgetMergeTotal(); return;
+      await save(); updateBudgetMergeTotal(); renderPushPreview(); return;
     }
     // Per-row lookback
     const rowLookbackEl = e.target.closest('.bgt-lookback');
@@ -2799,17 +2825,29 @@ function updateBudgetMergeTotal() {
       aggregation: byId('budgetMergeAggSel')?.value || 'average',
     } : null;
   }
-  // Update individual row balance displays and accumulate total
-  const totalMonthly = [...list.querySelectorAll('input[type=checkbox]:not(.group-toggle-cb):not(.bgt-cg-toggle)')].reduce((sum, cb) => {
-    const b = S.monarchBudgets.find(x => x.categoryId === cb.value);
-    if (!b) return sum;
-    const override = isAllMode ? allModeOverride : getEffectiveBudgetOverride(cb.value);
-    const amt = resolveMonarchAmount(b, override);
-    // Update the balance span for this row
-    const balSpan = cb.closest('.checklist-item')?.querySelector('.checklist-item-bal');
-    if (balSpan) balSpan.textContent = `${fmt(amt)}/mo`;
-    return cb.checked ? sum + amt : sum;
-  }, 0);
+  let totalMonthly = 0;
+  if (isAllMode && (byId('budgetMergeSourceMode')?.value || '') === 'fixed') {
+    // Group-level fixed: the modal amount IS the total; rows show the even split.
+    totalMonthly = Math.round((Number(byId('budgetMergeFixedAmount')?.value) || 0) * 100) / 100;
+    const checkedEls = [...list.querySelectorAll('input[type=checkbox]:not(.group-toggle-cb):not(.bgt-cg-toggle)')].filter(cb => cb.checked);
+    const per = checkedEls.length ? Math.round((totalMonthly / checkedEls.length) * 100) / 100 : 0;
+    checkedEls.forEach(cb => {
+      const balSpan = cb.closest('.checklist-item')?.querySelector('.checklist-item-bal');
+      if (balSpan) balSpan.textContent = `${fmt(per)}/mo (split)`;
+    });
+  } else {
+    // Update individual row balance displays and accumulate total
+    totalMonthly = [...list.querySelectorAll('input[type=checkbox]:not(.group-toggle-cb):not(.bgt-cg-toggle)')].reduce((sum, cb) => {
+      const b = S.monarchBudgets.find(x => x.categoryId === cb.value);
+      if (!b) return sum;
+      const override = isAllMode ? allModeOverride : getEffectiveBudgetOverride(cb.value);
+      const amt = resolveMonarchAmount(b, override);
+      // Update the balance span for this row
+      const balSpan = cb.closest('.checklist-item')?.querySelector('.checklist-item-bal');
+      if (balSpan) balSpan.textContent = `${fmt(amt)}/mo`;
+      return cb.checked ? sum + amt : sum;
+    }, 0);
+  }
 
   // Determine frequency: existing expense → use its frequency; new expense → use selector
   const expSel = byId('budgetMergeExpenseSel');
@@ -2897,6 +2935,7 @@ function openBudgetMergeBuilder(id = null) {
             <option value="" ${!ovrMode ? 'selected' : ''}>Default</option>
             <option value="planned" ${ovrMode === 'planned' ? 'selected' : ''}>Planned</option>
             <option value="actual" ${ovrMode === 'actual' ? 'selected' : ''}>Actual</option>
+            <option value="fixed" ${ovrMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
           </select>
           <span class="bgt-actual-opts ${!ovrMode ? 'hidden' : ''}">
             <input class="bgt-lookback text-input" type="number" min="1" max="12"
@@ -2975,7 +3014,12 @@ function openBudgetMergeBuilder(id = null) {
   byId('budgetMergeCatList').classList.toggle('budget-merge-cat--all-mode', isAllMode);
   const srcModeEl = byId('budgetMergeSourceMode');
   srcModeEl.value = existingSrcOverride?.mode || '';
-  byId('budgetMergeActualOpts').classList.toggle('hidden', !srcModeEl.value);
+  byId('budgetMergeActualOpts').classList.toggle('hidden', !srcModeEl.value || srcModeEl.value === 'fixed');
+  const fixedAmtEl = byId('budgetMergeFixedAmount');
+  if (fixedAmtEl) {
+    fixedAmtEl.value = existingSrcOverride?.mode === 'fixed' ? (existingSrcOverride.amount ?? '') : '';
+    fixedAmtEl.classList.toggle('hidden', srcModeEl.value !== 'fixed');
+  }
   // Always reset to mode-appropriate defaults, then apply saved values if present
   const initMode = srcModeEl.value;
   byId('budgetMergeLookback').value = existingSrcOverride?.lookback ?? (initMode === 'actual' ? 3 : 1);
@@ -3153,11 +3197,16 @@ async function saveBudgetMergeGroup() {
   let sourceOverride = null;
   if (sourceModeAll) {
     const srcModeVal = byId('budgetMergeSourceMode').value;
-    sourceOverride = srcModeVal ? {
-      mode:        srcModeVal,
-      lookback:    srcModeVal === 'actual' ? (Math.max(1, parseInt(byId('budgetMergeLookback').value, 10) || 3)) : 3,
-      aggregation: srcModeVal === 'actual' ? (byId('budgetMergeAggSel').value || 'average') : 'average',
-    } : null;
+    if (srcModeVal === 'fixed') {
+      const a = Number(byId('budgetMergeFixedAmount')?.value);
+      sourceOverride = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+    } else {
+      sourceOverride = srcModeVal ? {
+        mode:        srcModeVal,
+        lookback:    srcModeVal === 'actual' ? (Math.max(1, parseInt(byId('budgetMergeLookback').value, 10) || 3)) : 3,
+        aggregation: srcModeVal === 'actual' ? (byId('budgetMergeAggSel').value || 'average') : 'average',
+      } : null;
+    }
   }
 
   const entry = {
@@ -3179,6 +3228,7 @@ async function saveBudgetMergeGroup() {
   closeBudgetMergeBuilder();
   renderBudgetMerges();
   renderBudgetMapping();
+  renderPushPreview();
   toast('Budget merge group saved!', 'ok');
 }
 
@@ -3575,6 +3625,7 @@ function renderBudgetMapping() {
         <option value="" ${!overrideMode ? 'selected' : ''}>Default</option>
         <option value="planned" ${overrideMode === 'planned' ? 'selected' : ''}>Planned</option>
         <option value="actual" ${overrideMode === 'actual' ? 'selected' : ''}>Actual</option>
+        <option value="fixed" ${overrideMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
       </select>
       <span class="bgt-actual-opts ${actualOptsHidden}">
         <input class="bgt-lookback text-input" type="number" min="1" max="12"
@@ -3617,6 +3668,7 @@ function renderBudgetMapping() {
             <option value="" ${!grpMode ? 'selected' : ''}>Default</option>
             <option value="planned" ${grpMode === 'planned' ? 'selected' : ''}>Planned</option>
             <option value="actual" ${grpMode === 'actual' ? 'selected' : ''}>Actual</option>
+            <option value="fixed" ${grpMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
           </select>
           <span class="bgt-actual-opts ${grpActualOptsHidden}">
             <input class="bgt-group-lookback text-input" type="number" min="1" max="12"
@@ -3678,7 +3730,12 @@ function setupBudgetMappingListDelegation() {
       if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
       const defaultLookback = mode === 'actual' ? 3 : 1;
       S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], mode, lookback: defaultLookback };
-      await save(); renderBudgetMapping(); return;
+      if (mode === 'fixed') {
+        const amt = prompt(`Fixed TOTAL monthly amount for "${gn}" (split across its categories):`, '0');
+        const a = Number(amt);
+        S.budgetGroupSourceOverrides[gn] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+      }
+      await save(); renderBudgetMapping(); renderPushPreview(); return;
     }
 
     // Group-level lookback
@@ -3689,7 +3746,7 @@ function setupBudgetMappingListDelegation() {
       grpLookbackEl.value = v;
       if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
       S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], lookback: v };
-      await save(); renderBudgetMapping(); return;
+      await save(); renderBudgetMapping(); renderPushPreview(); return;
     }
 
     // Group-level aggregation
@@ -3698,7 +3755,7 @@ function setupBudgetMappingListDelegation() {
       const gn = grpAggEl.dataset.group;
       if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
       S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], aggregation: grpAggEl.value };
-      await save(); renderBudgetMapping(); return;
+      await save(); renderBudgetMapping(); renderPushPreview(); return;
     }
 
     // Per-category source mode override
@@ -3715,9 +3772,15 @@ function setupBudgetMappingListDelegation() {
         const existing = S.budgetSourceOverrides[cid] || {};
         const defaultLb = mode === 'actual' ? 3 : 1;
         S.budgetSourceOverrides[cid] = { ...existing, mode, lookback: existing.lookback ?? defaultLb };
+        if (mode === 'fixed') {
+          const amt = prompt('Fixed monthly amount:', '0');
+          const a = Number(amt);
+          S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+        }
       }
       await save();
       renderBudgetMapping();
+      renderPushPreview();
       return;
     }
 
@@ -3730,6 +3793,7 @@ function setupBudgetMappingListDelegation() {
       S.budgetSourceOverrides[cid] = { ...(S.budgetSourceOverrides[cid] || {}), lookback: v };
       await save();
       renderBudgetMapping();
+      renderPushPreview();
       return;
     }
 

@@ -343,7 +343,10 @@
           <option value="">Default</option>
           <option value="planned">Planned</option>
           <option value="actual">Actual</option>
+          <option value="fixed">Fixed $/mo</option>
         </select>
+        <input id="budgetMergeFixedAmount" type="number" step="0.01" min="0" class="text-input hidden"
+               style="width:96px;text-align:center;padding:4px 6px" placeholder="Total $/mo"/>
         <span id="budgetMergeActualOpts" class="hidden" style="display:flex;gap:6px;align-items:center">
           <input id="budgetMergeLookback" type="number" class="text-input" min="1" max="12"
                  style="width:44px;text-align:center;padding:4px 6px"/>
