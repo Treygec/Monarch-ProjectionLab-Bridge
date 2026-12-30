@@ -3910,6 +3910,8 @@ function setupSync() {
     renderPushPreview();
   });
 
+  renderPushPreview();
+
 
   // Show floating push bar when sync list has scrolled past the legend
   const syncPreviewEl = byId('syncPreviewList');
@@ -3939,10 +3941,42 @@ function _pushMonarchGroupInfo(groupName) {
   return { gid, count: cats.length, total, ids };
 }
 
+// Push candidates: every mapped budget category (the same set the PL sync writes),
+// in stable order (merge-group members first, then individual mappings).
+function getPushCandidateIds() {
+  const exists = new Set(S.monarchBudgets.map(b => b.categoryId));
+  const ids = [];
+  const seen = new Set();
+  for (const g of S.budgetMergeGroups) {
+    for (const cid of (g.categoryIds || [])) {
+      if (exists.has(cid) && !seen.has(cid)) { seen.add(cid); ids.push(cid); }
+    }
+  }
+  for (const cid of Object.keys(S.budgetMappings)) {
+    if (exists.has(cid) && !seen.has(cid)) { seen.add(cid); ids.push(cid); }
+  }
+  return ids;
+}
+
+// Full preview row set: mapped categories + any manual queue entries (⇡ buttons).
+function _pushRowSels() {
+  const sels = getPushCandidateIds();
+  const seenCats = new Set(sels);
+  for (const sel of S.budgetPushSelection) {
+    if (sel.startsWith('g:')) {
+      if (!sels.includes(sel)) sels.push(sel);
+    } else if (!seenCats.has(sel)) {
+      seenCats.add(sel);
+      sels.push(sel);
+    }
+  }
+  return sels;
+}
+
 // Build the write list from the current selection.
 function _buildPushItems() {
   const items = [];
-  for (const sel of S.budgetPushSelection) {
+  for (const sel of _pushRowSels()) {
     if (S.budgetPushDisabled.includes(sel)) continue;
     if (sel.startsWith('g:')) {
       const gn = sel.slice(2);
@@ -3970,7 +4004,9 @@ function renderPushPreview() {
   if (!wrap) return;
   const month = byId('budgetPushMonth')?.value || '';
   const parts = [];
-  for (const sel of S.budgetPushSelection) {
+  const sels = _pushRowSels();
+  const manualSet = new Set(S.budgetPushSelection);
+  for (const sel of sels) {
     const disabled = S.budgetPushDisabled.includes(sel);
     if (sel.startsWith('g:')) {
       const gn = sel.slice(2);
@@ -3990,13 +4026,21 @@ function renderPushPreview() {
         : (Math.abs(curVal - setVal) < 0.005
             ? '<span class="push-same-val">no change</span>'
             : `<span class="push-was-val">was ${fmt(curVal)}/mo</span>`);
+      const isManual = manualSet.has(sel);
+      const rmBtn = isManual ? `<button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove from queue">✕</button> ` : '';
       parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}">
-        <label class="push-row-toggle"><input type="checkbox" class="push-toggle-cb" data-sel="${esc(sel)}" ${disabled ? '' : 'checked'}/><span>${esc(b.categoryName)}</span></label>
-        <span class="push-row-vals"><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove from queue">✕</button> <span class="push-set-val">${fmt(setVal)}/mo</span>${cmpHtml}</span>
+        <label class="push-row-toggle"><input type="checkbox" class="push-toggle-cb" data-sel="${esc(sel)}" ${disabled ? '' : 'checked'}/><span>${esc(b.categoryName)}${b.groupName ? ` <span class="push-row-group">${esc(b.groupName)}</span>` : ''}</span></label>
+        <span class="push-row-vals">${rmBtn}<span class="push-set-val">${fmt(setVal)}/mo</span>${cmpHtml}</span>
       </div>`);
     }
   }
-  wrap.innerHTML = parts.join('') || '<div class="empty-state">Nothing queued — add rows with the ⇡ Monarch buttons in the Budgets list above.</div>';
+  if (!parts.length) {
+    wrap.innerHTML = '<div class="empty-state">Nothing mapped yet — map budget categories in the Budgets tab, or add rows with the ⇡ Monarch buttons.</div>';
+    return;
+  }
+  const writeItems = _buildPushItems();
+  const writeTotal = writeItems.reduce((s, it) => s + (it.amount || 0), 0);
+  wrap.innerHTML = `<div class="push-summary">${writeItems.length} value${writeItems.length === 1 ? '' : 's'} will be written to Monarch · total ${fmt(writeTotal)}/mo</div>` + parts.join('');
 }
 
 async function runBudgetPush() {
