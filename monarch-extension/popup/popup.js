@@ -4349,8 +4349,12 @@ async function runBudgetPush() {
   const mode = byId('budgetPushMode')?.value || PUSH_MODE_THIS_MONTH;
   const toFuture = mode === PUSH_MODE_FUTURE;
   const modeLabel = toFuture ? 'this month and all future months' : 'this month only';
-  const lines = items.map(it =>
-    `• ${it.categoryGroupId ? 'Group ' + it.groupLabel : it.categoryName}: ${fmt(it.amount)}/mo → Monarch (${modeLabel}, from ${month})`).join('\n');
+  const FULL = items.map(it =>
+    `• ${it.categoryGroupId ? 'Group ' + it.groupLabel : it.categoryName}: ${fmt(it.amount)}/mo → Monarch (${modeLabel}, from ${month})`);
+  const MAX_LINES = 8;
+  const lines = FULL.length <= MAX_LINES
+    ? FULL.join('\n')
+    : FULL.slice(0, MAX_LINES).join('\n') + `\n… and ${FULL.length - MAX_LINES} more (full list is in the queue above)`;
   const ok = await showConfirm('Push budget values to Monarch?',
     `These planned values will be written to Monarch starting ${month}:\n\n${lines}\n\n` +
     (toFuture ? 'APPLY TO FUTURE is ON — each value repeats for every following month.' : 'Only the selected month changes.') +
