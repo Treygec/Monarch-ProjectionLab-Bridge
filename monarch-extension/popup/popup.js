@@ -21,6 +21,7 @@ const S = {
   budgetSourceOverrides:      {}, // categoryId → {mode, lookback, aggregation}
   budgetGroupSourceOverrides: {}, // groupName  → {mode, lookback, aggregation}
   budgetPushSelection:        [], // ['categoryId' | 'g:'+groupName] queued for push-to-Monarch
+  budgetPushDisabled:         [], // subset of budgetPushSelection toggled OFF in the push preview
   plVersionInfo:    null,   // last PL probe result {version, isV5, hasV5Methods, probedAt}
   plApiKey:         '',
   monarchEmail:        '',
@@ -295,6 +296,9 @@ async function loadFromStorage() {
   if (Array.isArray(d.budgetPushSelection)) {
     S.budgetPushSelection = d.budgetPushSelection.filter(x => typeof x === 'string');
   }
+  if (Array.isArray(d.budgetPushDisabled)) {
+    S.budgetPushDisabled = d.budgetPushDisabled.filter(x => typeof x === 'string');
+  }
 
   byId('plApiKey').value         = S.plApiKey;
   byId('monarchEmail').value     = S.monarchEmail;
@@ -319,6 +323,7 @@ async function save() {
     budgetSourceOverrides: S.budgetSourceOverrides,
     budgetGroupSourceOverrides: S.budgetGroupSourceOverrides,
     budgetPushSelection: S.budgetPushSelection,
+    budgetPushDisabled: S.budgetPushDisabled,
   }});
 }
 
@@ -3871,19 +3876,33 @@ function setupSync() {
     renderPushPreview();
   });
 
-  // Push preview row removal
+  // Push preview: row removal (✕) + per-row toggle (checkbox)
   const pushList = byId('budgetPushPreview');
   if (pushList) {
     pushList.addEventListener('click', async (e) => {
       const btn = e.target.closest('.push-remove-btn');
       if (!btn) return;
       S.budgetPushSelection = S.budgetPushSelection.filter(s => s !== btn.dataset.sel);
+      S.budgetPushDisabled = S.budgetPushDisabled.filter(s => s !== btn.dataset.sel);
+      await save();
+      renderPushPreview();
+    });
+    pushList.addEventListener('change', async (e) => {
+      const cb = e.target.closest('.push-toggle-cb');
+      if (!cb) return;
+      if (cb.checked) {
+        S.budgetPushDisabled = S.budgetPushDisabled.filter(s => s !== cb.dataset.sel);
+      } else if (!S.budgetPushDisabled.includes(cb.dataset.sel)) {
+        S.budgetPushDisabled = [...S.budgetPushDisabled, cb.dataset.sel];
+      }
       await save();
       renderPushPreview();
     });
   }
 
   // Push controls
+  byId('budgetPushMonth')?.addEventListener('change', renderPushPreview);
+  byId('budgetPushMode')?.addEventListener('change', renderPushPreview);
   byId('budgetPushGoBtn')?.addEventListener('click', runBudgetPush);
   byId('budgetPushClearBtn')?.addEventListener('click', async () => {
     S.budgetPushSelection = [];
@@ -3924,6 +3943,7 @@ function _pushMonarchGroupInfo(groupName) {
 function _buildPushItems() {
   const items = [];
   for (const sel of S.budgetPushSelection) {
+    if (S.budgetPushDisabled.includes(sel)) continue;
     if (sel.startsWith('g:')) {
       const gn = sel.slice(2);
       const info = _pushMonarchGroupInfo(gn);
@@ -3948,16 +3968,32 @@ function _buildPushItems() {
 function renderPushPreview() {
   const wrap = byId('budgetPushPreview');
   if (!wrap) return;
+  const month = byId('budgetPushMonth')?.value || '';
   const parts = [];
   for (const sel of S.budgetPushSelection) {
+    const disabled = S.budgetPushDisabled.includes(sel);
     if (sel.startsWith('g:')) {
       const gn = sel.slice(2);
       const info = _pushMonarchGroupInfo(gn);
-      parts.push(`<div class="push-preview-row"><span>${esc(gn)} <span style="color:var(--txt3)">(group · ${info.count} cat${info.count === 1 ? '' : 's'})</span></span><span><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove">✕</button> ${fmt(info.total)}/mo</span></div>`);
+      parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}">
+        <label class="push-row-toggle"><input type="checkbox" class="push-toggle-cb" data-sel="${esc(sel)}" ${disabled ? '' : 'checked'}/><span>${esc(gn)} <span style="color:var(--txt3)">(group · ${info.count} cat${info.count === 1 ? '' : 's'})</span></span></label>
+        <span class="push-row-vals"><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove from queue">✕</button> <span class="push-set-val">${fmt(info.total)}/mo</span></span>
+      </div>`);
     } else {
       const b = S.monarchBudgets.find(x => x.categoryId === sel);
       if (!b) continue;
-      parts.push(`<div class="push-preview-row"><span>${esc(b.categoryName)}</span><span><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove">✕</button> ${fmt(resolveMonarchAmount(b, getEffectiveBudgetOverride(sel)))}/mo</span></div>`);
+      const setVal = resolveMonarchAmount(b, getEffectiveBudgetOverride(sel));
+      const cur = month ? (b.monthlyAmounts || []).find(m => (m.month || '').startsWith(month)) : null;
+      const curVal = (cur && cur.plannedCashFlowAmount != null) ? cur.plannedCashFlowAmount : null;
+      const cmpHtml = curVal == null
+        ? (month ? '<span class="push-same-val">no Monarch data for ' + esc(month) + '</span>' : '')
+        : (Math.abs(curVal - setVal) < 0.005
+            ? '<span class="push-same-val">no change</span>'
+            : `<span class="push-was-val">was ${fmt(curVal)}/mo</span>`);
+      parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}">
+        <label class="push-row-toggle"><input type="checkbox" class="push-toggle-cb" data-sel="${esc(sel)}" ${disabled ? '' : 'checked'}/><span>${esc(b.categoryName)}</span></label>
+        <span class="push-row-vals"><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove from queue">✕</button> <span class="push-set-val">${fmt(setVal)}/mo</span>${cmpHtml}</span>
+      </div>`);
     }
   }
   wrap.innerHTML = parts.join('') || '<div class="empty-state">Nothing queued — add rows with the ⇡ Monarch buttons in the Budgets list above.</div>';
@@ -3967,7 +4003,10 @@ async function runBudgetPush() {
   const month = byId('budgetPushMonth')?.value;
   if (!month) { toast('Pick a start month first', 'err'); return; }
   const items = _buildPushItems();
-  if (!items.length) { toast('Nothing queued — add rows with the ⇡ Monarch buttons', 'err'); return; }
+  if (!items.length) {
+    toast(S.budgetPushSelection.length ? 'All queued values are toggled off' : 'Nothing queued — add rows with the ⇡ Monarch buttons', 'err');
+    return;
+  }
   const mode = byId('budgetPushMode')?.value || PUSH_MODE_THIS_MONTH;
   const toFuture = mode === PUSH_MODE_FUTURE;
   const modeLabel = toFuture ? 'this month and all future months' : 'this month only';

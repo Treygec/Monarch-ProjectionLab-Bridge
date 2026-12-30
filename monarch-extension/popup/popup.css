@@ -1430,3 +1430,11 @@ input[type=number] { -moz-appearance: textfield; }
 .push-remove-btn { background: none; border: none; color: var(--txt3); cursor: pointer; font-size: 11px; padding: 0 2px; margin-right: 4px; }
 .push-remove-btn:hover { color: #f66; }
 .budget-push-bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.push-row-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; }
+.push-row-toggle input[type="checkbox"] { accent-color: var(--green, #4caf50); margin: 0; }
+.push-row-vals { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.push-set-val { font-weight: 700; color: var(--green); }
+.push-was-val { font-size: 10px; color: var(--amber, #e0a93f); }
+.push-same-val { font-size: 10px; color: var(--txt3); font-style: italic; }
+.push-row-off { opacity: 0.45; }
+.push-row-off .push-set-val { color: var(--txt3); text-decoration: line-through; }
