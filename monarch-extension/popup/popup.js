@@ -1189,7 +1189,16 @@ function getGroupCategoryOverride(g, categoryId) {
 function getEffectiveBudgetOverride(categoryId) {
   const b = S.monarchBudgets.find(x => x.categoryId === categoryId);
   const groupName = b?.groupName || 'Other';
-  return S.budgetGroupSourceOverrides[groupName] || S.budgetSourceOverrides[categoryId] || null;
+  const gOvr = S.budgetGroupSourceOverrides[groupName] || null;
+  if (gOvr?.mode === 'fixed') {
+    // Group-level fixed stores the group TOTAL; each member resolves to an even split.
+    const members = S.monarchBudgets.filter(x => (x.groupName || 'Other') === groupName);
+    const per = members.length > 1
+      ? Math.round(((gOvr.amount || 0) / members.length) * 100) / 100
+      : Math.round((gOvr.amount || 0) * 100) / 100;
+    return { mode: 'fixed', amount: per };
+  }
+  return gOvr || S.budgetSourceOverrides[categoryId] || null;
 }
 
 function resolvePlMapping(plId) {
@@ -2467,18 +2476,36 @@ function setupBudgetMergeBuilderDelegation() {
       const cid = rowModeEl.dataset.cid;
       const mode = rowModeEl.value;
       const row = rowModeEl.closest('.bgt-cat-item');
-      if (row) row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode || mode === 'fixed');
+      if (row) {
+        row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode || mode === 'fixed');
+        row.querySelector('.bgt-fixed-opts')?.classList.toggle('hidden', mode !== 'fixed');
+      }
+      let focusSel = null;
       if (!mode) { delete S.budgetSourceOverrides[cid]; }
       else if (mode === 'fixed') {
-        const amt = prompt('Fixed monthly amount for this category:', '0');
-        const a = Number(amt);
-        S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+        if ((S.budgetSourceOverrides[cid] || {}).mode !== 'fixed') {
+          const b0 = S.monarchBudgets.find(x => x.categoryId === cid);
+          const preVal = b0 ? resolveMonarchAmount(b0, getEffectiveBudgetOverride(cid)) : 0;
+          S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Math.round(preVal * 100) / 100 };
+          focusSel = `.bgt-fixed-amt[data-cid="${cid}"]`;
+        }
       }
       else {
         const existing = S.budgetSourceOverrides[cid] || {};
         const defaultLb = mode === 'actual' ? 3 : 1;
         S.budgetSourceOverrides[cid] = { ...existing, mode, lookback: existing.lookback ?? defaultLb };
       }
+      await save(); updateBudgetMergeTotal(); renderPushPreview();
+      if (focusSel) focusFixedInput(focusSel);
+      return;
+    }
+
+    // Per-row fixed amount (merge builder checklist, inline input)
+    const rowFixedEl = e.target.closest('.bgt-fixed-amt');
+    if (rowFixedEl) {
+      const cid = rowFixedEl.dataset.cid;
+      const a = Number(rowFixedEl.value);
+      S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
       await save(); updateBudgetMergeTotal(); renderPushPreview(); return;
     }
     // Per-row lookback
@@ -2520,7 +2547,14 @@ function setupBudgetMergeBuilderDelegation() {
               <option value="" selected>Default</option>
               <option value="planned">Planned</option>
               <option value="actual">Actual</option>
+              <option value="fixed">Fixed $/mo</option>
             </select>
+            <span class="bgt-fixed-opts hidden">
+              <input class="bgt-cg-fixed-amt text-input" type="number" step="0.01" min="0"
+                     value="" data-groupname="${esc(gn)}" placeholder="Total"
+                     style="width:80px;text-align:center;padding:2px 4px;font-size:11px"/>
+              <span style="font-size:10px;color:var(--txt3)">$/mo</span>
+            </span>
             <span class="bgt-actual-opts hidden">
               <input class="bgt-cg-lookback text-input" type="number" min="1" max="12"
                      value="1" data-groupname="${esc(gn)}"
@@ -2544,13 +2578,37 @@ function setupBudgetMergeBuilderDelegation() {
       const gn   = cgModeEl.dataset.groupname;
       const mode = cgModeEl.value;
       const ctrlsDiv = cgModeEl.closest('.bgt-cg-src-inline');
-      if (ctrlsDiv) ctrlsDiv.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode);
+      if (ctrlsDiv) {
+        ctrlsDiv.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode || mode === 'fixed');
+        ctrlsDiv.querySelector('.bgt-fixed-opts')?.classList.toggle('hidden', mode !== 'fixed');
+      }
       if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
-      const defaultLookback = mode === 'actual' ? 3 : 1;
-      S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], mode, lookback: defaultLookback };
-      const lb = ctrlsDiv?.querySelector('.bgt-cg-lookback');
-      if (lb) lb.value = defaultLookback;
-      await save(); updateBudgetMergeTotal(); return;
+      let focusSel = null;
+      if (mode === 'fixed') {
+        if ((S.budgetGroupSourceOverrides[gn] || {}).mode !== 'fixed') {
+          const members = S.monarchBudgets.filter(x => (x.groupName || 'Other') === gn);
+          const preVal = members.reduce((s, b) => s + (_pushResolveAmount(b.categoryId) || 0), 0);
+          S.budgetGroupSourceOverrides[gn] = { mode: 'fixed', amount: Math.round(preVal * 100) / 100 };
+          focusSel = `.bgt-cg-fixed-amt[data-groupname="${CSS.escape(gn)}"]`;
+        }
+      } else {
+        const defaultLookback = mode === 'actual' ? 3 : 1;
+        S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], mode, lookback: defaultLookback };
+        const lb = ctrlsDiv?.querySelector('.bgt-cg-lookback');
+        if (lb) lb.value = defaultLookback;
+      }
+      await save(); updateBudgetMergeTotal(); renderPushPreview();
+      if (focusSel) focusFixedInput(focusSel);
+      return;
+    }
+
+    // Group-level fixed amount (merge builder checklist, inline input)
+    const cgFixedEl = e.target.closest('.bgt-cg-fixed-amt');
+    if (cgFixedEl) {
+      const gn = cgFixedEl.dataset.groupname;
+      const a = Number(cgFixedEl.value);
+      S.budgetGroupSourceOverrides[gn] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+      await save(); updateBudgetMergeTotal(); renderPushPreview(); return;
     }
     // Group-level lookback (merge builder checklist)
     const cgLookbackEl = e.target.closest('.bgt-cg-lookback');
@@ -2924,6 +2982,7 @@ function openBudgetMergeBuilder(id = null) {
       const defaultLookback = ovrMode === 'actual' ? 3 : 1;
       const ovrLookback = catOvr?.lookback ?? defaultLookback;
       const ovrAgg   = catOvr?.aggregation || 'average';
+      const ovrFixedAmt = ovrMode === 'fixed' ? (catOvr?.amount ?? '') : '';
       return `<div class="bgt-cat-item">
         <label class="checklist-item${disabled ? ' disabled' : ''}">
           <input type="checkbox" value="${esc(b.categoryId)}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}/>
@@ -2937,7 +2996,13 @@ function openBudgetMergeBuilder(id = null) {
             <option value="actual" ${ovrMode === 'actual' ? 'selected' : ''}>Actual</option>
             <option value="fixed" ${ovrMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
           </select>
-          <span class="bgt-actual-opts ${!ovrMode ? 'hidden' : ''}">
+          <span class="bgt-fixed-opts ${ovrMode !== 'fixed' ? 'hidden' : ''}">
+            <input class="bgt-fixed-amt text-input" type="number" step="0.01" min="0"
+                   value="${ovrFixedAmt}" data-cid="${esc(b.categoryId)}" placeholder="$/mo"
+                   style="width:72px;text-align:center;padding:2px 4px;font-size:11px"/>
+            <span style="font-size:10px;color:var(--txt3)">$/mo</span>
+          </span>
+          <span class="bgt-actual-opts ${(!ovrMode || ovrMode === 'fixed') ? 'hidden' : ''}">
             <input class="bgt-lookback text-input" type="number" min="1" max="12"
                    value="${ovrLookback}" data-cid="${esc(b.categoryId)}"
                    style="width:40px;text-align:center;padding:2px 4px;font-size:11px"/>
@@ -2957,14 +3022,22 @@ function openBudgetMergeBuilder(id = null) {
     const cgDefaultLookback = cgMode === 'actual' ? 3 : 1;
     const cgLookback = cgOvr?.lookback ?? cgDefaultLookback;
     const cgAgg = cgOvr?.aggregation || 'average';
+    const cgFixedAmt = cgMode === 'fixed' ? (cgOvr?.amount ?? '') : '';
     const cgInlineControls = cgActive ? `
           <div class="bgt-cg-src-inline">
             <select class="bgt-cg-mode-sel select-input" data-groupname="${esc(groupName)}">
               <option value="" ${!cgMode ? 'selected' : ''}>Default</option>
               <option value="planned" ${cgMode === 'planned' ? 'selected' : ''}>Planned</option>
               <option value="actual" ${cgMode === 'actual' ? 'selected' : ''}>Actual</option>
+              <option value="fixed" ${cgMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
             </select>
-            <span class="bgt-actual-opts ${!cgMode ? 'hidden' : ''}">
+            <span class="bgt-fixed-opts ${cgMode !== 'fixed' ? 'hidden' : ''}">
+              <input class="bgt-cg-fixed-amt text-input" type="number" step="0.01" min="0"
+                     value="${cgFixedAmt}" data-groupname="${esc(groupName)}" placeholder="Total"
+                     style="width:80px;text-align:center;padding:2px 4px;font-size:11px"/>
+              <span style="font-size:10px;color:var(--txt3)">$/mo</span>
+            </span>
+            <span class="bgt-actual-opts ${(!cgMode || cgMode === 'fixed') ? 'hidden' : ''}">
               <input class="bgt-cg-lookback text-input" type="number" min="1" max="12"
                      value="${cgLookback}" data-groupname="${esc(groupName)}"
                      style="width:40px;text-align:center;padding:2px 4px;font-size:11px"/>
@@ -3575,6 +3648,7 @@ function renderBudgetMapping() {
     const defaultLookback = overrideMode === 'actual' ? 3 : 1;
     const overrideLookback = catOverride?.lookback ?? defaultLookback;
     const overrideAgg = catOverride?.aggregation || 'average';
+    const overrideFixedAmt = overrideMode === 'fixed' ? (catOverride?.amount ?? '') : '';
 
     const targetsHtml = targets.map((t, ti) => {
       const isCreateNew = t.expenseId === '__CREATE_NEW__';
@@ -3618,7 +3692,8 @@ function renderBudgetMapping() {
       </div>`;
     }).join('');
 
-    const actualOptsHidden = !overrideMode ? 'hidden' : '';
+    const actualOptsHidden = (!overrideMode || overrideMode === 'fixed') ? 'hidden' : '';
+    const fixedOptsHidden = overrideMode !== 'fixed' ? 'hidden' : '';
     const sourceControlsHtml = `<div class="budget-source-override">
       <span class="budget-override-label">Source:</span>
       <select class="bgt-mode-sel select-input" data-cid="${esc(b.categoryId)}">
@@ -3627,6 +3702,12 @@ function renderBudgetMapping() {
         <option value="actual" ${overrideMode === 'actual' ? 'selected' : ''}>Actual</option>
         <option value="fixed" ${overrideMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
       </select>
+      <span class="bgt-fixed-opts ${fixedOptsHidden}">
+        <input class="bgt-fixed-amt text-input" type="number" step="0.01" min="0"
+               value="${overrideFixedAmt}" data-cid="${esc(b.categoryId)}" placeholder="$/mo"
+               style="width:72px;text-align:center;padding:2px 4px;font-size:11px"/>
+        <span style="font-size:10px;color:var(--txt3)">$/mo</span>
+      </span>
       <span class="bgt-actual-opts ${actualOptsHidden}">
         <input class="bgt-lookback text-input" type="number" min="1" max="12"
                value="${overrideLookback}" data-cid="${esc(b.categoryId)}"
@@ -3661,7 +3742,8 @@ function renderBudgetMapping() {
     const grpDefaultLookback = grpMode === 'actual' ? 3 : 1;
     const grpLookback = grpOvr?.lookback ?? grpDefaultLookback;
     const grpAgg     = grpOvr?.aggregation || 'average';
-    const grpActualOptsHidden = !grpMode ? 'hidden' : '';
+    const grpActualOptsHidden = (!grpMode || grpMode === 'fixed') ? 'hidden' : '';
+    const grpFixedAmt = grpMode === 'fixed' ? (grpOvr?.amount ?? '') : '';
     const grpInlineControls = grpActive ? `
         <div class="budget-group-src-inline">
           <select class="bgt-group-mode-sel select-input" data-group="${esc(groupName)}">
@@ -3670,6 +3752,12 @@ function renderBudgetMapping() {
             <option value="actual" ${grpMode === 'actual' ? 'selected' : ''}>Actual</option>
             <option value="fixed" ${grpMode === 'fixed' ? 'selected' : ''}>Fixed $/mo</option>
           </select>
+          <span class="bgt-fixed-opts ${grpMode !== 'fixed' ? 'hidden' : ''}">
+            <input class="bgt-group-fixed-amt text-input" type="number" step="0.01" min="0"
+                   value="${grpFixedAmt}" data-group="${esc(groupName)}" placeholder="Total"
+                   style="width:80px;text-align:center;padding:2px 4px;font-size:11px"/>
+            <span style="font-size:10px;color:var(--txt3)">$/mo</span>
+          </span>
           <span class="bgt-actual-opts ${grpActualOptsHidden}">
             <input class="bgt-group-lookback text-input" type="number" min="1" max="12"
                    value="${grpLookback}" data-group="${esc(groupName)}"
@@ -3726,16 +3814,26 @@ function setupBudgetMappingListDelegation() {
       const gn   = grpModeEl.dataset.group;
       const mode = grpModeEl.value;
       const row  = grpModeEl.closest('.budget-group-src-inline');
-      if (row) row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode);
-      if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
-      const defaultLookback = mode === 'actual' ? 3 : 1;
-      S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], mode, lookback: defaultLookback };
-      if (mode === 'fixed') {
-        const amt = prompt(`Fixed TOTAL monthly amount for "${gn}" (split across its categories):`, '0');
-        const a = Number(amt);
-        S.budgetGroupSourceOverrides[gn] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+      if (row) {
+        row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode || mode === 'fixed');
+        row.querySelector('.bgt-fixed-opts')?.classList.toggle('hidden', mode !== 'fixed');
       }
-      await save(); renderBudgetMapping(); renderPushPreview(); return;
+      let focusSel = null;
+      if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
+      if (mode === 'fixed') {
+        if ((S.budgetGroupSourceOverrides[gn] || {}).mode !== 'fixed') {
+          const members = S.monarchBudgets.filter(x => (x.groupName || 'Other') === gn);
+          const preVal = members.reduce((s, b) => s + (_pushResolveAmount(b.categoryId) || 0), 0);
+          S.budgetGroupSourceOverrides[gn] = { mode: 'fixed', amount: Math.round(preVal * 100) / 100 };
+          focusSel = `.bgt-group-fixed-amt[data-group="${CSS.escape(gn)}"]`;
+        }
+      } else {
+        const defaultLookback = mode === 'actual' ? 3 : 1;
+        S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], mode, lookback: defaultLookback };
+      }
+      await save(); renderBudgetMapping(); renderPushPreview();
+      if (focusSel) focusFixedInput(focusSel);
+      return;
     }
 
     // Group-level lookback
@@ -3746,6 +3844,15 @@ function setupBudgetMappingListDelegation() {
       grpLookbackEl.value = v;
       if (!S.budgetGroupSourceOverrides[gn]) S.budgetGroupSourceOverrides[gn] = {};
       S.budgetGroupSourceOverrides[gn] = { ...S.budgetGroupSourceOverrides[gn], lookback: v };
+      await save(); renderBudgetMapping(); renderPushPreview(); return;
+    }
+
+    // Group-level fixed amount (inline input)
+    const grpFixedEl = e.target.closest('.bgt-group-fixed-amt');
+    if (grpFixedEl) {
+      const gn = grpFixedEl.dataset.group;
+      const a = Number(grpFixedEl.value);
+      S.budgetGroupSourceOverrides[gn] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
       await save(); renderBudgetMapping(); renderPushPreview(); return;
     }
 
@@ -3763,24 +3870,33 @@ function setupBudgetMappingListDelegation() {
     if (modeEl) {
       const cid = modeEl.dataset.cid;
       const mode = modeEl.value;
-      // Toggle actual options visibility immediately in the DOM before re-render
+      // Toggle the aux input visibility immediately in the DOM before re-render
       const row = modeEl.closest('.budget-row');
-      if (row) row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode);
+      if (row) {
+        row.querySelector('.bgt-actual-opts')?.classList.toggle('hidden', !mode || mode === 'fixed');
+        row.querySelector('.bgt-fixed-opts')?.classList.toggle('hidden', mode !== 'fixed');
+      }
+      let focusSel = null;
       if (!mode) {
         delete S.budgetSourceOverrides[cid];
       } else {
         const existing = S.budgetSourceOverrides[cid] || {};
-        const defaultLb = mode === 'actual' ? 3 : 1;
-        S.budgetSourceOverrides[cid] = { ...existing, mode, lookback: existing.lookback ?? defaultLb };
         if (mode === 'fixed') {
-          const amt = prompt('Fixed monthly amount:', '0');
-          const a = Number(amt);
-          S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
+          if (existing.mode !== 'fixed') {
+            const b0 = S.monarchBudgets.find(x => x.categoryId === cid);
+            const preVal = b0 ? resolveMonarchAmount(b0, getEffectiveBudgetOverride(cid)) : 0;
+            S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Math.round(preVal * 100) / 100 };
+            focusSel = `.bgt-fixed-amt[data-cid="${cid}"]`;
+          }
+        } else {
+          const defaultLb = mode === 'actual' ? 3 : 1;
+          S.budgetSourceOverrides[cid] = { ...existing, mode, lookback: existing.lookback ?? defaultLb };
         }
       }
       await save();
       renderBudgetMapping();
       renderPushPreview();
+      if (focusSel) focusFixedInput(focusSel);
       return;
     }
 
@@ -3791,6 +3907,18 @@ function setupBudgetMappingListDelegation() {
       const v = Math.max(1, Math.min(12, parseInt(lookbackEl.value, 10) || 3));
       lookbackEl.value = v;
       S.budgetSourceOverrides[cid] = { ...(S.budgetSourceOverrides[cid] || {}), lookback: v };
+      await save();
+      renderBudgetMapping();
+      renderPushPreview();
+      return;
+    }
+
+    // Per-category fixed amount (inline input)
+    const fixedAmtEl = e.target.closest('.bgt-fixed-amt');
+    if (fixedAmtEl) {
+      const cid = fixedAmtEl.dataset.cid;
+      const a = Number(fixedAmtEl.value);
+      S.budgetSourceOverrides[cid] = { mode: 'fixed', amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : 0 };
       await save();
       renderBudgetMapping();
       renderPushPreview();
@@ -4134,6 +4262,13 @@ function _buildPushItems() {
     }
   }
   return items;
+}
+
+// Focus (and select) an inline fixed-amount input after a re-render.
+function focusFixedInput(sel) {
+  if (!sel) return;
+  const el = document.querySelector(sel);
+  if (el) { try { el.focus(); if (el.select) el.select(); } catch (_) {} }
 }
 
 // Persistent status line for the push card (does not fade like toasts).

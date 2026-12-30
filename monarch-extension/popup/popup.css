@@ -1441,6 +1441,7 @@ input[type=number] { -moz-appearance: textfield; }
 .push-row-off { opacity: 0.45; }
 .push-row-same { opacity: 0.55; }
 .budget-fixed-amt { width: 70px; text-align: center; padding: 2px 4px; font-size: 11px; }
+.bgt-fixed-opts { display: inline-flex; align-items: center; gap: 4px; }
 .push-status-line { min-height: 14px; font-size: 11px; color: var(--txt2, #ccc); margin-top: 6px; white-space: pre-wrap; }
 .push-status-line.err { color: #ff6b6b; }
 .push-status-line.ok { color: var(--green); }
