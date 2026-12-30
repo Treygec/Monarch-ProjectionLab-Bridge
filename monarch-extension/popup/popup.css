@@ -1440,4 +1440,7 @@ input[type=number] { -moz-appearance: textfield; }
 .push-same-val { font-size: 10px; color: var(--txt3); font-style: italic; }
 .push-row-off { opacity: 0.45; }
 .push-row-same { opacity: 0.55; }
+.push-status-line { min-height: 14px; font-size: 11px; color: var(--txt2, #ccc); margin-top: 6px; white-space: pre-wrap; }
+.push-status-line.err { color: #ff6b6b; }
+.push-status-line.ok { color: var(--green); }
 .push-row-off .push-set-val { color: var(--txt3); text-decoration: line-through; }

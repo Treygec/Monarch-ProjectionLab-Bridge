@@ -3906,18 +3906,26 @@ function setupSync() {
     const m = byId('budgetPushMonth')?.value;
     if (!m) { S.pushMonthPlan = null; renderPushPreview(); return; }
     S.pushMonthPlan = null;
+    setPushStatus('');
     renderPushPreview();
     try {
       const res = await msg('FETCH_MONARCH_BUDGET_MONTH', { startMonth: m + '-01', endMonth: m + '-28' });
+      if (res == null) {
+        throw new Error('Extension background is stale (it did not answer). Close this popup, reopen it, then re-pick the month.');
+      }
+      if (res.error) throw new Error('Monarch month data failed: ' + res.error);
       const planMap = { __fetched: true };
-      (res?.budgets || []).forEach(b => {
+      (res.budgets || []).forEach(b => {
         const mmRow = (b.monthlyAmounts || []).find(x => (x.month || '').startsWith(m));
         planMap[b.categoryId] = (mmRow && mmRow.plannedCashFlowAmount != null) ? mmRow.plannedCashFlowAmount : null;
       });
+      if (Object.keys(planMap).length < 2) {
+        throw new Error('No budget lines returned for ' + m + ' — check the Monarch lane (Setup tab) and re-pick the month.');
+      }
       S.pushMonthPlan = planMap;
     } catch (fErr) {
       S.pushMonthPlan = null;
-      toast('Could not load Monarch data for ' + m + ' — showing all mapped values. ' + (fErr?.message || ''), 'err');
+      setPushStatus('⚠ ' + (fErr?.message || 'Could not load Monarch data for the target month'), 'err');
     }
     renderPushPreview();
   };
@@ -4064,6 +4072,14 @@ function _buildPushItems() {
   return items;
 }
 
+// Persistent status line for the push card (does not fade like toasts).
+function setPushStatus(text, cls = '') {
+  const el = byId('budgetPushStatus');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'push-status-line' + (cls ? ' ' + cls : '');
+}
+
 function renderPushPreview() {
   const wrap = byId('budgetPushPreview');
   if (!wrap) return;
@@ -4120,7 +4136,8 @@ async function runBudgetPush() {
   const month = byId('budgetPushMonth')?.value;
   if (!month) { toast('Pick a start month first', 'err'); return; }
   if (!S.pushMonthPlan) {
-    toast('Monarch data for ' + month + ' has not loaded — re-pick the month and wait for the list to fill before pushing', 'err');
+    setPushStatus('⚠ Monarch data for ' + month + ' has not loaded — re-pick the month and wait for the rows to show "was …/mo" chips before pushing', 'err');
+    toast('Monarch data for ' + month + ' has not loaded — re-pick the month and wait for the rows to show "was …/mo" chips before pushing', 'err');
     return;
   }
   const items = _buildPushItems();
@@ -4137,13 +4154,17 @@ async function runBudgetPush() {
     `• ${it.categoryGroupId ? 'Group ' + it.groupLabel : it.categoryName}: ${fmt(it.amount)}/mo → Monarch (${modeLabel}, from ${month})`).join('\n');
   const ok = await showConfirm('Push budget values to Monarch?',
     `These planned values will be written to Monarch starting ${month}:\n\n${lines}\n\n` +
-    (toFuture ? 'APPLY TO FUTURE is ON — each value repeats for every following month.' : 'Only the selected month changes.'),
+    (toFuture ? 'APPLY TO FUTURE is ON — each value repeats for every following month.' : 'Only the selected month changes.') +
+    '\n\nThis is the LAST step — the button below executes the writes immediately.',
     `Push ${items.length} to Monarch`);
   if (!ok) return;
   const btn = byId('budgetPushGoBtn');
+  let sent = 0;
   if (btn) { btn.disabled = true; btn.textContent = '⇡ Pushing…'; }
   try {
     for (const it of items) {
+      const label = it.categoryGroupId ? ('group ' + it.groupLabel) : it.categoryName;
+      setPushStatus(`⇡ Pushing ${sent + 1}/${items.length} — ${label}…`);
       const res = await msg('MONARCH_PUSH_BUDGET', {
         categoryId: it.categoryId || null,
         categoryGroupId: it.categoryGroupId || null,
@@ -4151,17 +4172,25 @@ async function runBudgetPush() {
         startDate: month + '-01',
         applyToFuture: toFuture,
       });
-      const pushDetail = res && res.error ? ` — ${res.error}` : '';
-      if (!res || res.ok !== true) {
-        throw new Error('Monarch rejected the write for ' + (it.categoryGroupId ? ('group ' + it.groupLabel) : it.categoryName) + pushDetail);
+      if (res == null) {
+        throw new Error(`Extension background is stale — nothing was written for ${label}. Close this popup, reopen it, then retry.`);
       }
+      if (res.error) {
+        throw new Error(`Monarch rejected the write for ${label} — no changes were made. (${res.error})`);
+      }
+      if (res.ok !== true) {
+        throw new Error(`Monarch did not confirm the write for ${label}. (${JSON.stringify(res).slice(0, 120)})`);
+      }
+      sent++;
     }
-    toast(`Pushed ${items.length} budget value${items.length === 1 ? '' : 's'} to Monarch ✓`, 'ok');
-    S.budgetPushSelection = [];
+    setPushStatus(`✓ Pushed ${items.length} value${items.length === 1 ? '' : 's'} to Monarch — refreshing rows from Monarch to confirm…`, 'ok');
+    S.budgetPushDisabled = S.budgetPushDisabled.filter(s => !items.some(it =>
+      (it.categoryGroupId && s === 'g:' + it.groupLabel) || (!it.categoryGroupId && s === it.categoryId)));
     save();
-    renderPushPreview();
+    await onPushMonthChange();
   } catch (e) {
-    toast('Push failed: ' + (e?.message || e), 'err');
+    setPushStatus(`✗ Push failed after ${sent} of ${items.length} writes — ${e?.message || e}`, 'err');
+    toast('Push failed — see the status line on the push card', 'err');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '⇡ Push to Monarch'; }
   }
