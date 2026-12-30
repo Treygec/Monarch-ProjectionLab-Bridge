@@ -1016,6 +1016,30 @@ async function handle(msg) {
       }, [msg.notesMap]);
     }
 
+    // Push-preview helper: fetch budget planned values for ONE target month
+    case 'FETCH_MONARCH_BUDGET_MONTH': {
+      const startM = msg.startMonth, endM = msg.endMonth;
+      if (!startM || !endM) throw new Error('startMonth/endMonth required');
+      const mpUrl = await monarchUrl('/expense-budgets');
+      const mpUrl2 = mpUrl + (mpUrl.includes('?') ? '&' : '?') + 'start_date=' + encodeURIComponent(startM) + '&end_date=' + encodeURIComponent(endM);
+      const mpCtrl = new AbortController();
+      const mpTimer = setTimeout(() => mpCtrl.abort(), 10000);
+      let mpRes;
+      try {
+        mpRes = await fetch(mpUrl2, { headers: await monarchHeaders(), signal: mpCtrl.signal });
+      } catch (mpErr) {
+        if (mpErr.name === 'AbortError') throw new Error('Monarch API timed out after 10s');
+        throw mpErr;
+      } finally { clearTimeout(mpTimer); }
+      if (!mpRes.ok) throw new Error(await monarchErrorMessage(mpRes));
+      const mpBody = await mpRes.json().catch(() => null);
+      const mpBudgets = Array.isArray(mpBody) ? mpBody
+        : Array.isArray(mpBody?.budgets) ? mpBody.budgets
+        : null;
+      if (!mpBudgets) throw new Error('Unexpected budget response: ' + JSON.stringify(mpBody ?? '(unparseable)').slice(0, 300));
+      return { budgets: mpBudgets };
+    }
+
     case 'FETCH_MONARCH_BUDGETS': {
       const url2 = await monarchUrl('/expense-budgets');
       const controller2 = new AbortController();

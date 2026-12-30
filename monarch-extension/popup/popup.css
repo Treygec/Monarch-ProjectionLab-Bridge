@@ -1439,4 +1439,5 @@ input[type=number] { -moz-appearance: textfield; }
 .push-was-val { font-size: 10px; color: var(--amber, #e0a93f); }
 .push-same-val { font-size: 10px; color: var(--txt3); font-style: italic; }
 .push-row-off { opacity: 0.45; }
+.push-row-same { opacity: 0.55; }
 .push-row-off .push-set-val { color: var(--txt3); text-decoration: line-through; }

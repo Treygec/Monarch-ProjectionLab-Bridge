@@ -22,6 +22,7 @@ const S = {
   budgetGroupSourceOverrides: {}, // groupName  → {mode, lookback, aggregation}
   budgetPushSelection:        [], // ['categoryId' | 'g:'+groupName] queued for push-to-Monarch
   budgetPushDisabled:         [], // subset of budgetPushSelection toggled OFF in the push preview
+  pushMonthPlan:              null, // TRANSIENT: {[categoryId]: planned} for the push target month
   plVersionInfo:    null,   // last PL probe result {version, isV5, hasV5Methods, probedAt}
   plApiKey:         '',
   monarchEmail:        '',
@@ -3901,8 +3902,28 @@ function setupSync() {
   }
 
   // Push controls
-  byId('budgetPushMonth')?.addEventListener('change', renderPushPreview);
+  const onPushMonthChange = async () => {
+    const m = byId('budgetPushMonth')?.value;
+    if (!m) { S.pushMonthPlan = null; renderPushPreview(); return; }
+    S.pushMonthPlan = null;
+    renderPushPreview();
+    try {
+      const res = await msg('FETCH_MONARCH_BUDGET_MONTH', { startMonth: m + '-01', endMonth: m + '-28' });
+      const planMap = { __fetched: true };
+      (res?.budgets || []).forEach(b => {
+        const mmRow = (b.monthlyAmounts || []).find(x => (x.month || '').startsWith(m));
+        planMap[b.categoryId] = (mmRow && mmRow.plannedCashFlowAmount != null) ? mmRow.plannedCashFlowAmount : null;
+      });
+      S.pushMonthPlan = planMap;
+    } catch (fErr) {
+      S.pushMonthPlan = null;
+      toast('Could not load Monarch data for ' + m + ' — showing all mapped values. ' + (fErr?.message || ''), 'err');
+    }
+    renderPushPreview();
+  };
+  byId('budgetPushMonth')?.addEventListener('change', onPushMonthChange);
   byId('budgetPushMode')?.addEventListener('change', renderPushPreview);
+  byId('budgetPushShowAll')?.addEventListener('change', renderPushPreview);
   byId('budgetPushGoBtn')?.addEventListener('click', runBudgetPush);
   byId('budgetPushClearBtn')?.addEventListener('click', async () => {
     S.budgetPushSelection = [];
@@ -3937,7 +3958,7 @@ function _pushMonarchGroupInfo(groupName) {
   const cats  = ids.map(cid => S.monarchBudgets.find(b => b.categoryId === cid)).filter(Boolean);
   const first = cats[0] || {};
   const gid   = first.categoryGroupId || (first.group && first.group.id) || null;
-  const total = cats.reduce((s, b) => s + (resolveMonarchAmount(b, getEffectiveBudgetOverride(b.categoryId)) || 0), 0);
+  const total = cats.reduce((s, b) => s + (_pushResolveAmount(b.categoryId) || 0), 0);
   return { gid, count: cats.length, total, ids };
 }
 
@@ -3973,6 +3994,46 @@ function _pushRowSels() {
   return sels;
 }
 
+// Resolve the push value for one category EXACTLY like the merge editor and the
+// PL sync do: merge-group source override first, then global/standalone override.
+function _pushResolveAmount(cid) {
+  const b = S.monarchBudgets.find(x => x.categoryId === cid);
+  if (!b) return null;
+  for (const g of S.budgetMergeGroups) {
+    if ((g.categoryIds || []).includes(cid)) {
+      return resolveMonarchAmount(b, getGroupCategoryOverride(g, cid));
+    }
+  }
+  return resolveMonarchAmount(b, getEffectiveBudgetOverride(cid));
+}
+
+// Latest known Monarch planned value from the standing payload (pure planned-latest,
+// independent of source overrides — this is "what Monarch budgets today").
+function _latestPlanned(cid) {
+  const b = S.monarchBudgets.find(x => x.categoryId === cid);
+  const months = b?.monthlyAmounts || [];
+  const last = months[months.length - 1];
+  return (last && last.plannedCashFlowAmount != null) ? last.plannedCashFlowAmount : null;
+}
+
+// Current Monarch planned for the push target month; falls back to the latest
+// known planned value when Monarch has no line for that month yet.
+function _pushCurrentFor(cid) {
+  const plan = S.pushMonthPlan;
+  if (plan && Object.prototype.hasOwnProperty.call(plan, cid)) {
+    const v = plan[cid];
+    return (v == null) ? null : v;
+  }
+  return plan ? _latestPlanned(cid) : null;  // plan fetched (or failed) → best-known fallback
+}
+
+// True when the value we'd write differs from Monarch's current planned.
+function _pushRowChanged(cid, setVal) {
+  const cur = _pushCurrentFor(cid);
+  if (cur == null) return true;   // no data anywhere → treat as a change
+  return Math.abs(cur - setVal) >= 0.005;
+}
+
 // Build the write list from the current selection.
 function _buildPushItems() {
   const items = [];
@@ -3986,14 +4047,18 @@ function _buildPushItems() {
       } else {
         for (const cid of info.ids) {
           const b = S.monarchBudgets.find(x => x.categoryId === cid);
-          if (b) items.push({ categoryId: cid, categoryName: b.categoryName,
-            amount: resolveMonarchAmount(b, getEffectiveBudgetOverride(cid)) });
+          const amt = b ? _pushResolveAmount(cid) : null;
+          if (b && amt != null && _pushRowChanged(cid, amt)) {
+            items.push({ categoryId: cid, categoryName: b.categoryName, amount: amt });
+          }
         }
       }
     } else {
       const b = S.monarchBudgets.find(x => x.categoryId === sel);
-      if (b) items.push({ categoryId: sel, categoryName: b.categoryName,
-        amount: resolveMonarchAmount(b, getEffectiveBudgetOverride(sel)) });
+      const amt = b ? _pushResolveAmount(sel) : null;
+      if (b && amt != null && _pushRowChanged(sel, amt)) {
+        items.push({ categoryId: sel, categoryName: b.categoryName, amount: amt });
+      }
     }
   }
   return items;
@@ -4011,24 +4076,30 @@ function renderPushPreview() {
     if (sel.startsWith('g:')) {
       const gn = sel.slice(2);
       const info = _pushMonarchGroupInfo(gn);
-      parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}">
+      const grpChanged = info.gid ? _pushRowChanged(sel, info.total) : true;
+      if (!grpChanged && !byId('budgetPushShowAll')?.checked) continue;
+      parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}${!grpChanged ? ' push-row-same' : ''}">
         <label class="push-row-toggle"><input type="checkbox" class="push-toggle-cb" data-sel="${esc(sel)}" ${disabled ? '' : 'checked'}/><span>${esc(gn)} <span style="color:var(--txt3)">(group · ${info.count} cat${info.count === 1 ? '' : 's'})</span></span></label>
         <span class="push-row-vals"><button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove from queue">✕</button> <span class="push-set-val">${fmt(info.total)}/mo</span></span>
       </div>`);
     } else {
       const b = S.monarchBudgets.find(x => x.categoryId === sel);
       if (!b) continue;
-      const setVal = resolveMonarchAmount(b, getEffectiveBudgetOverride(sel));
-      const cur = month ? (b.monthlyAmounts || []).find(m => (m.month || '').startsWith(month)) : null;
-      const curVal = (cur && cur.plannedCashFlowAmount != null) ? cur.plannedCashFlowAmount : null;
-      const cmpHtml = curVal == null
-        ? (month ? '<span class="push-same-val">no Monarch data for ' + esc(month) + '</span>' : '')
-        : (Math.abs(curVal - setVal) < 0.005
+      const setVal = _pushResolveAmount(sel);
+      if (setVal == null) continue;
+      const monthPlan = S.pushMonthPlan;
+      const hasMonthVal = !!(monthPlan && Object.prototype.hasOwnProperty.call(monthPlan, sel));
+      const curVal = hasMonthVal ? monthPlan[sel] : null;
+      const changed = _pushRowChanged(sel, setVal);
+      if (!changed && !byId('budgetPushShowAll')?.checked) continue;
+      const cmpHtml = hasMonthVal
+        ? (Math.abs((curVal || 0) - setVal) < 0.005
             ? '<span class="push-same-val">no change</span>'
-            : `<span class="push-was-val">was ${fmt(curVal)}/mo</span>`);
+            : `<span class="push-was-val">was ${fmt(curVal || 0)}/mo</span>`)
+        : (month ? `<span class="push-same-val">${changed ? 'new for ' + esc(month) : 'unchanged (last known ' + fmt(_latestPlanned(sel) || 0) + '/mo)'}</span>` : '');
       const isManual = manualSet.has(sel);
       const rmBtn = isManual ? `<button class="push-remove-btn" data-sel="${esc(sel)}" title="Remove from queue">✕</button> ` : '';
-      parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}">
+      parts.push(`<div class="push-preview-row${disabled ? ' push-row-off' : ''}${!changed ? ' push-row-same' : ''}">
         <label class="push-row-toggle"><input type="checkbox" class="push-toggle-cb" data-sel="${esc(sel)}" ${disabled ? '' : 'checked'}/><span>${esc(b.categoryName)}${b.groupName ? ` <span class="push-row-group">${esc(b.groupName)}</span>` : ''}</span></label>
         <span class="push-row-vals">${rmBtn}<span class="push-set-val">${fmt(setVal)}/mo</span>${cmpHtml}</span>
       </div>`);
@@ -4040,15 +4111,23 @@ function renderPushPreview() {
   }
   const writeItems = _buildPushItems();
   const writeTotal = writeItems.reduce((s, it) => s + (it.amount || 0), 0);
-  wrap.innerHTML = `<div class="push-summary">${writeItems.length} value${writeItems.length === 1 ? '' : 's'} will be written to Monarch · total ${fmt(writeTotal)}/mo</div>` + parts.join('');
+  const shownCount = parts.length;
+  const note = (S.pushMonthPlan && S.pushMonthPlan.__fetched) ? `${writeItems.length} of ${sels.length} differ from Monarch's current plan` : 'target-month values not loaded';
+  wrap.innerHTML = `<div class="push-summary">${writeItems.length} value${writeItems.length === 1 ? '' : 's'} to write · total ${fmt(writeTotal)}/mo · ${esc(note)} · showing ${shownCount}</div>` + parts.join('');
 }
 
 async function runBudgetPush() {
   const month = byId('budgetPushMonth')?.value;
   if (!month) { toast('Pick a start month first', 'err'); return; }
+  if (!S.pushMonthPlan) {
+    toast('Monarch data for ' + month + ' has not loaded — re-pick the month and wait for the list to fill before pushing', 'err');
+    return;
+  }
   const items = _buildPushItems();
   if (!items.length) {
-    toast(S.budgetPushSelection.length ? 'All queued values are toggled off' : 'Nothing queued — add rows with the ⇡ Monarch buttons', 'err');
+    toast(S.pushMonthPlan
+      ? 'Nothing to write — every mapped value matches Monarch\u2019s current plan (or is toggled off)'
+      : 'Nothing to write — pick a start month so changed values can be computed', 'err');
     return;
   }
   const mode = byId('budgetPushMode')?.value || PUSH_MODE_THIS_MONTH;
