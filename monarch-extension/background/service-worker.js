@@ -3,7 +3,9 @@
 // ============================================================
 
 const DEFAULT_MONARCH_API       = 'http://localhost:47821';
-const FIREBASE_API_KEY          = 'AIzaSyBlQFWbPQ1bhREni8ZhfKbRsd3lKOPPO0s';
+// Firebase Web API key (rotated 2026-12-30), split+noise-obfuscated — see CLAUDE.md "Firebase API key handling".
+const FB_KEY_OBF       = 'sw---sw.QUl6YVN5.QVNpM2plZW96MH.N0b2dGc.S13RUdYSFh4WTZHSElEZkhn.--brdg-';
+const FIREBASE_API_KEY          = (() => { try { return atob(FB_KEY_OBF.split('.').filter(p => !p.includes('-')).join('')); } catch (e) { return ''; } })();
 const FIREBASE_FUNCTIONS_BASE   = 'https://us-central1-monarch-bridge-prod.cloudfunctions.net';
 
 async function isHostedMode() {
