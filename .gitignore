@@ -28,6 +28,7 @@ monarch-firebase/package.json
 
 # Build artifacts
 monarch-pl-bridge.zip
+monarch-pl-bridge-*-webstore.zip
 
 # One-off scripts
 grant-owner.js
